@@ -1,0 +1,19 @@
+{
+  "name": "ATTA SpeakFlow · مدرب الاجتماعات بالإنجليزية",
+  "short_name": "ATTA SpeakFlow",
+  "description": "مدرب تفاعلي لطلاقة التحدث في الاجتماعات بالإنجليزية مع شريك صوتي وامتحانات ومستويات متدرجة.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0B1224",
+  "theme_color": "#155DFC",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "./logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
