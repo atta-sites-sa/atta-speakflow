@@ -626,29 +626,39 @@
       <!-- TAB 0: LEVELS ROADMAP + SVG RADAR DIAGRAM + BOOSTER   -->
       <!-- ===================================================== -->
       <section id="panel-levels" class="tab-panel stack-lg animate-in">
-        <!-- Quick Hero Action Strip -->
-        <div class="card" style="padding: 18px 20px;">
+        <!-- Quick Hero Action Strip + Placement Test CTA -->
+        <div class="card stack-md" style="padding: 18px 20px;">
           <div class="flex-between">
             <div class="stack-sm" style="gap: 4px;">
               <div class="flex-row" style="gap: 8px;">
-                <span id="lvl-hero-badge" class="badge badge-brand">المستوى 1 · B1</span>
+                <span id="lvl-hero-badge" class="badge badge-brand">المستوى 1 · A1</span>
                 <span id="lvl-hero-pct" class="badge badge-emerald">الجاهزية للاجتماعات: 0%</span>
               </div>
-              <h2 style="margin: 2px 0 0; font-size: 18px; font-weight: 900;">مسارك الشيّق من التردد إلى قيادة الاجتماعات</h2>
+              <h2 style="margin: 2px 0 0; font-size: 18px; font-weight: 900;">مسارك المتدرج من البداية البسيطة (A1) إلى قيادة الاجتماعات (C2+)</h2>
               <p style="margin: 0; font-size: 13px; color: var(--text-muted);">
-                كل مستوى بتعدّيه بيصعّب التحدي تلقائياً (سرعة نطق أعلى + وقت رد أقل + مكالمات بدون نص) ومهما وصلت دايماً في تحدي يقوّيك.
+                مش مهم مستواك الحالي إيه — لو حاسس إن الكلام لسه صعب، ابدأ من A1 بصوت بطيء وجمل قصيرة وترجمة ظاهرة، وكل ما ترتاح المستوى بيصعب بالتدريج.
               </p>
             </div>
 
-            <div class="stack-sm" style="min-width: 220px;">
-              <label for="difficulty-mode" style="font-size: 12px; font-weight: 800; color: var(--text-muted);">مستوى الصعوبة التفاعلي:</label>
+            <div class="stack-sm" style="min-width: 230px;">
+              <label for="difficulty-mode" style="font-size: 12px; font-weight: 800; color: var(--text-muted);">سرعة الصوت وصعوبة التمارين:</label>
               <select id="difficulty-mode" class="field" style="padding: 9px 12px; font-size: 13px; font-weight: 700;">
-                <option value="auto">🎯 تلقائي (يصعب مع كل مستوى)</option>
-                <option value="normal">🙂 مريح · سرعة 0.95x ووقت 20s</option>
+                <option value="auto">🎯 تلقائي (يتدرج حسب مستواك)</option>
+                <option value="beginner">🌱 مريح للمبتدئين · بطيء 0.8x + ترجمة + 30s</option>
+                <option value="normal">🙂 متوسط · سرعة 0.95x ووقت 20s</option>
                 <option value="hard">🔥 ضغط اجتماع · سرعة 1.1x ووقت 14s</option>
                 <option value="executive">👑 تحدي C2 · سرعة 1.18x بدون نص</option>
               </select>
             </div>
+          </div>
+
+          <div class="soft-box flex-between" style="padding: 12px 15px; border-color: var(--emerald); background: var(--emerald-soft);">
+            <div style="font-size: 13px; font-weight: 700; color: var(--text-main);">
+              🧭 مش متأكد تبدأ منين؟ اعمل <strong>اختبار تحديد المستوى السريع (6 أسئلة)</strong> وهظبطلك السرعة والمستوى المناسب ليك فوراً.
+            </div>
+            <button id="btn-start-placement-hero" type="button" class="btn btn-emerald" style="padding: 8px 15px; font-size: 13px; white-space: nowrap;">
+              🎯 حدد مستواك الآن (دقيقتين)
+            </button>
           </div>
         </div>
 
@@ -689,14 +699,14 @@
           </div>
         </div>
 
-        <!-- 6-Stage Unlockable Level Roadmap -->
+        <!-- 8-Stage Unlockable Level Roadmap -->
         <div class="card stack-md" style="padding: 18px 20px;">
           <div class="flex-between">
             <div>
-              <h3 style="margin: 0; font-size: 16px; font-weight: 900;">خريطة المستويات المتدرجة (من B1 إلى C2+)</h3>
-              <p style="margin: 2px 0 0; font-size: 12.5px; color: var(--text-muted);">عدّي المستوى بالنقاط أو باجتياز اختبار التخطي عشان تفتح تحديات أصعب وأمتع.</p>
+              <h3 style="margin: 0; font-size: 16px; font-weight: 900;">خريطة المستويات المتدرجة (من A1 البسيط إلى C2+)</h3>
+              <p style="margin: 2px 0 0; font-size: 12.5px; color: var(--text-muted);">ابدأ بالسهل والمريح (A1–A2) واطلع خطوة بخطوة لحد ما تتكلم بثقة كاملة في أي اجتماع.</p>
             </div>
-            <span id="levels-unlocked-count" class="badge badge-emerald">1 / 6 مفتوح</span>
+            <span id="levels-unlocked-count" class="badge badge-emerald">1 / 8 مفتوح</span>
           </div>
           <div id="levels-roadmap-grid" class="grid-3"></div>
         </div>
@@ -834,13 +844,37 @@
           </div>
 
           <div class="grid-3">
+            <div class="card card-hover stack-md" style="padding: 18px; justify-content: space-between; border-color: var(--emerald);">
+              <div class="stack-sm">
+                <div class="flex-between">
+                  <span class="badge badge-emerald">🎯 تحديد مستوى · 6 أسئلة</span>
+                  <span id="best-score-placement" style="font-size: 12px; font-weight: 700; color: var(--text-muted);">موصى به أولاً</span>
+                </div>
+                <h3 style="margin: 2px 0 0; font-size: 16px; font-weight: 900;">اختبار تحديد مستواك الحقيقي</h3>
+                <p style="margin: 0; font-size: 13px; color: var(--text-muted);">اختبار سريع ومريح بدون ضغط بيحدد مكانك بالضبط (A1، A2، B1، أو B2) ويظبط سرعة الصوت ليك تلقائياً.</p>
+              </div>
+              <button id="btn-start-exam-placement" type="button" class="btn btn-emerald" style="width: 100%;">حدد مستواي الآن ←</button>
+            </div>
+
             <div class="card card-hover stack-md" style="padding: 18px; justify-content: space-between;">
               <div class="stack-sm">
                 <div class="flex-between">
-                  <span class="badge badge-brand">10 أسئلة · مؤقت</span>
+                  <span class="badge badge-brand">🌱 سهل وبسيط · A1–A2</span>
+                  <span id="best-score-foundation" style="font-size: 12px; font-weight: 700; color: var(--text-muted);">لم يُختبر</span>
+                </div>
+                <h3 style="margin: 2px 0 0; font-size: 16px; font-weight: 900;">امتحان التأسيس السهل (A1–A2)</h3>
+                <p style="margin: 0; font-size: 13px; color: var(--text-muted);">8 أسئلة قصيرة وواضحة جداً لبناء ثقتك في الجمل اليومية والبسيطة داخل الشغل بدون كلام معقد.</p>
+              </div>
+              <button id="btn-start-exam-foundation" type="button" class="btn btn-primary" style="width: 100%;">ابدأ الامتحان السهل ←</button>
+            </div>
+
+            <div class="card card-hover stack-md" style="padding: 18px; justify-content: space-between;">
+              <div class="stack-sm">
+                <div class="flex-between">
+                  <span class="badge badge-brand">10 أسئلة · B1–B2</span>
                   <span id="best-score-reaction" style="font-size: 12px; font-weight: 700; color: var(--text-muted);">لم يُختبر</span>
                 </div>
-                <h3 style="margin: 2px 0 0; font-size: 16px; font-weight: 900;">1. امتحان سرعة الرد في الاجتماعات</h3>
+                <h3 style="margin: 2px 0 0; font-size: 16px; font-weight: 900;">امتحان سرعة الرد في الاجتماعات</h3>
                 <p style="margin: 0; font-size: 13px; color: var(--text-muted);">بتسمع جملة حقيقية من مدير أو زميل وتختار أسرع وأذكى رد احترافي قبل ما الوقت يخلص.</p>
               </div>
               <button id="btn-start-exam-reaction" type="button" class="btn btn-primary" style="width: 100%;">ابدأ الامتحان ←</button>
@@ -852,7 +886,7 @@
                   <span class="badge badge-emerald">5 أسئلة · مايك</span>
                   <span id="best-score-oral" style="font-size: 12px; font-weight: 700; color: var(--text-muted);">لم يُختبر</span>
                 </div>
-                <h3 style="margin: 2px 0 0; font-size: 16px; font-weight: 900;">2. الامتحان الشفوي (Oral Meeting Test)</h3>
+                <h3 style="margin: 2px 0 0; font-size: 16px; font-weight: 900;">الامتحان الشفوي (Oral Test)</h3>
                 <p style="margin: 0; font-size: 13px; color: var(--text-muted);">أسئلة اجتماعات بالصوت وإنت بتتكلم وتجاوب بصوتك وتاخد درجة من 100 على الطلاقة والوضوح.</p>
               </div>
               <button id="btn-start-exam-oral" type="button" class="btn btn-emerald" style="width: 100%;">ابدأ الامتحان الشفوي ←</button>
@@ -861,10 +895,10 @@
             <div class="card card-hover stack-md" style="padding: 18px; justify-content: space-between;">
               <div class="stack-sm">
                 <div class="flex-between">
-                  <span class="badge badge-gold">8 أسئلة · أسلوب</span>
+                  <span class="badge badge-gold">8 أسئلة · B2–C1</span>
                   <span id="best-score-upgrade" style="font-size: 12px; font-weight: 700; color: var(--text-muted);">لم يُختبر</span>
                 </div>
-                <h3 style="margin: 2px 0 0; font-size: 16px; font-weight: 900;">3. امتحان تقوية الأسلوب</h3>
+                <h3 style="margin: 2px 0 0; font-size: 16px; font-weight: 900;">امتحان تقوية الأسلوب</h3>
                 <p style="margin: 0; font-size: 13px; color: var(--text-muted);">حوّل جمل الاجتماعات الضعيفة أو المترددة لصياغة واثقة ومهذبة بأسلوب الشركات العالمية.</p>
               </div>
               <button id="btn-start-exam-upgrade" type="button" class="btn btn-gold" style="width: 100%;">ابدأ امتحان الأسلوب ←</button>
@@ -1281,10 +1315,100 @@
       // =========================================================================
       const ROLEPLAY_SCENARIOS = [
         {
+          id: 'a1-first-call',
+          title: 'أول مكالمة بسيطة وسهلة (A1 · البداية)',
+          subtitle: 'جمل قصيرة جداً وبطيئة لكسر الخوف من الكلام بصوت عالٍ',
+          level: '🌱 المستوى 1 · A1',
+          duration: '4 جولات سهلة',
+          partnerRole: 'Sam · Friendly Colleague',
+          initials: 'SM',
+          autoShowAr: true,
+          slowRate: 0.82,
+          turns: [
+            {
+              partner: "Hi! Good morning. How are you today?",
+              partnerAr: "أهلاً! صباح الخير. أخبارك إيه النهاردة؟",
+              goalAr: "رد بجملة قصيرة بسيطة جداً (أنا كويس، شكراً، وإنت؟).",
+              starters: ["Hi! I'm good, thanks.", "I'm doing well, and you?", "Good morning!"],
+              model: "Hi Sam! Good morning. I'm doing well, thanks. How are you?",
+              tip: "مش محتاج كلام طويل! جملة قصيرة وواضحة زي 'I'm good, thanks. How are you?' كافية وممتازة."
+            },
+            {
+              partner: "I'm great, thanks! Are you ready to start our meeting?",
+              partnerAr: "أنا ممتاز شكراً! هل إنت جاهز نبدأ الاجتماع؟",
+              goalAr: "قوله أيوه أنا جاهز نبدأ.",
+              starters: ["Yes, I'm ready.", "Sure, let's start.", "Yes, I can hear you well."],
+              model: "Yes, I'm ready! I can hear you clearly. Let's start.",
+              tip: "جملة 'Yes, I'm ready' قصيرة وسهلة وبتديك ثقة في أول 5 ثواني من المكالمة."
+            },
+            {
+              partner: "What are you working on today?",
+              partnerAr: "إنت شغال على إيه النهاردة؟",
+              goalAr: "اذكر حاجة بسيطة شغال عليها (ملف، تقرير، تصميم، أو مهمة).",
+              starters: ["Today, I'm working on...", "I'm finishing the report.", "I'm working on the new task."],
+              model: "Today, I'm working on the new task. I will finish it by the end of the day.",
+              tip: "استخدم صيغة 'Today, I'm working on...' دي أسهل وأهم جملة في أي شغل."
+            },
+            {
+              partner: "Sounds good! Do you need any help from me?",
+              partnerAr: "جميل جداً! محتاج أي مساعدة مني؟",
+              goalAr: "اشكره وقوله كل شيء تمام حالياً (أو هسألك لو احتجت).",
+              starters: ["No, everything is clear. Thanks!", "I'm good for now, thank you.", "I will let you know if I need help."],
+              model: "No, everything is clear right now. Thank you so much!",
+              tip: "عاش! كملت أول مكالمة بالإنجليزي من غير ما تقف — ده أهم انتصار."
+            }
+          ]
+        },
+        {
+          id: 'a2-simple-work',
+          title: 'طلب الإعادة وسؤال بسيط في الشغل (A2)',
+          subtitle: 'إزاي تطلب من اللي بيكلمك يبطّأ كلامه أو تسأل سؤال بسيط',
+          level: '🌱 المستوى 2 · A2',
+          duration: '4 جولات سهلة',
+          partnerRole: 'Lina · Coworker',
+          initials: 'LN',
+          autoShowAr: true,
+          slowRate: 0.86,
+          turns: [
+            {
+              partner: "Hey! Can we check the new file together before 2 PM?",
+              partnerAr: "أهلاً! ممكن نراجع الملف الجديد سوا قبل الساعة 2 الضهر؟",
+              goalAr: "وافق بسهولة، أو اقترح وقت مناسب ليك.",
+              starters: ["Sure, 2 PM works for me.", "Yes, I'm free at 1:30.", "Let's do it!"],
+              model: "Sure, 1:30 works great for me. Let's check it together then.",
+              tip: "عبارة 'works for me' (مناسب ليا) سهلة جداً وطبيعية في كل المواعيد."
+            },
+            {
+              partner: "Great, I also updated the client list and sent the summary to the shared folder.",
+              partnerAr: "ممتاز، أنا كمان حدثت قائمة العملاء وبعت الملخص على الفولدر المشترك.",
+              goalAr: "اطلب منها بأدب تعيد آخر جزء أبطأ شوية عشان تفهمه كويس.",
+              starters: ["Sorry, could you say that again slowly?", "Where did you send the summary?", "One second—could you repeat the last part?"],
+              model: "Sorry, could you say that again a bit slower? Where did you put the summary?",
+              tip: "عمرك ما تتكسف تقول 'Could you say that again slowly?' — ده ذكاء وثقة مش ضعف."
+            },
+            {
+              partner: "Of course! It's in the shared folder under today's date. Can you open it now?",
+              partnerAr: "طبعاً! موجود في الفولدر المشترك تحت تاريخ النهاردة. تقدر تفتحه دلوقتي؟",
+              goalAr: "قولها ثانية واحدة بتفتحه دلوقتي، وإنه ظهر قدامك.",
+              starters: ["Give me one second, please.", "Yes, I see it now!", "Got it, thanks!"],
+              model: "Give me one second, please... Yes, I can see it now. Thank you!",
+              tip: "'Give me one second, please' جملة بسيطة بتديك مساحة تاخد نفسك وتفتح أي ملف."
+            },
+            {
+              partner: "Awesome! Do you have any questions about it?",
+              partnerAr: "رائع! عندك أي أسئلة بخصوصه؟",
+              goalAr: "قولها عندك سؤال صغير أو إنك هتقراه وتبعتلها لو في حاجة.",
+              starters: ["I have one quick question.", "Let me read it and I'll message you.", "Everything looks clear, thanks!"],
+              model: "Everything looks clear right now. Let me read it carefully and I'll message you if I have a question.",
+              tip: "'Everything looks clear' و 'I'll message you' جملتين سهلين هيخدموك في كل شغل."
+            }
+          ]
+        },
+        {
           id: 'daily-standup',
           title: 'اجتماع المتابعة اليومي (Daily Standup)',
           subtitle: 'تقديم تحديث واضح وشرح عقبة بدون توتر',
-          level: 'المستوى 1 · B1',
+          level: 'المستوى 4 · B1',
           duration: '4 جولات',
           partnerRole: 'Sarah · Team Lead',
           initials: 'SL',
@@ -1539,6 +1663,190 @@
           ]
         }
       ];
+
+      const PLACEMENT_EXAM = {
+        id: 'placement',
+        title: 'اختبار تحديد مستواك الحقيقي (A1 → C1)',
+        timePerQuestion: 35,
+        questions: [
+          {
+            contextAr: 'سؤال 1 (مستوى A1 سهل) — زميلك بيسلم عليك أول المكالمة:',
+            promptEn: "Good morning! How are you doing today?",
+            questionAr: 'اختار الرد البسيط والطبيعي:',
+            options: [
+              { text: "I'm good, thanks! How are you?", correct: true },
+              { text: "Yes, I am working yesterday.", correct: false },
+              { text: "Thank you, goodbye.", correct: false },
+              { text: "My name is good.", correct: false }
+            ],
+            explanation: "جملة 'I'm good, thanks! How are you?' هي أسهل وأجمل بداية لأي مكالمة."
+          },
+          {
+            contextAr: 'سؤال 2 (مستوى A1–A2) — مسمعتش جملة كويس وعايزه يعيدها أبطأ:',
+            promptEn: "Can you send the file to the team before noon?",
+            questionAr: 'تقوله إيه بأدب وبساطة؟',
+            options: [
+              { text: "No, I don't know you.", correct: false },
+              { text: "Sorry, could you say that again slowly?", correct: true },
+              { text: "You speak very bad.", correct: false },
+              { text: "Repeat now please.", correct: false }
+            ],
+            explanation: "'Sorry, could you say that again slowly?' جملة سهلة ومهذبة جداً."
+          },
+          {
+            contextAr: 'سؤال 3 (مستوى A2) — مديرك سألك إنت شغال على إيه النهاردة:',
+            promptEn: "What are you working on today?",
+            questionAr: 'إيه الجملة السليمة والواضحة؟',
+            options: [
+              { text: "Today I am work the report.", correct: false },
+              { text: "Today, I'm working on the client report.", correct: true },
+              { text: "I working report yesterday.", correct: false },
+              { text: "Yes, today is Tuesday.", correct: false }
+            ],
+            explanation: "لما تتكلم عن اللي شغال عليه حالياً استخدم 'I'm working on...'."
+          },
+          {
+            contextAr: 'سؤال 4 (مستوى B1) — خلصت كلامك في الـ Standup وعايز تنهي دورك:',
+            promptEn: "You finished giving your daily update.",
+            questionAr: 'إيه العبارة الطبيعية لإنهاء دورك؟',
+            options: [
+              { text: "That's everything on my end—thanks!", correct: true },
+              { text: "I finish my talking now.", correct: false },
+              { text: "Stop listening to me.", correct: false },
+              { text: "Okay nothing.", correct: false }
+            ],
+            explanation: "'That's everything on my end' عبارة سهلة وبتخلي كلامك احترافي فوراً."
+          },
+          {
+            contextAr: 'سؤال 5 (مستوى B2) — اتسألت سؤال مفاجئ ومحتاج 3 ثواني تفكر:',
+            promptEn: "What do you think we should change first?",
+            questionAr: 'إيه أفضل عبارة تكسبك وقت للتفكير؟',
+            options: [
+              { text: "Wait, silence please.", correct: false },
+              { text: "That's a great question—let me think for a second.", correct: true },
+              { text: "I cannot think in English.", correct: false },
+              { text: "Ask me next week.", correct: false }
+            ],
+            explanation: "'That's a great question—let me think for a second' بتشيل التوتر وتديك وقت تفكر."
+          },
+          {
+            contextAr: 'سؤال 6 (مستوى C1) — عايز تعترض بذوق على قرار مستعجل:',
+            promptEn: "Let's skip testing and launch tonight.",
+            questionAr: 'اختار الرد الأكثر احترافية وإقناعاً:',
+            options: [
+              { text: "No, that's a terrible mistake.", correct: false },
+              { text: "I disagree completely.", correct: false },
+              { text: "I see where you're coming from, though my main concern is user trust.", correct: true },
+              { text: "Maybe okay, I don't know.", correct: false }
+            ],
+            explanation: "'I see where you're coming from, though my main concern is...' بتعرض اعتراضك باحترافية عالية."
+          }
+        ]
+      };
+
+      const FOUNDATION_EXAM = {
+        id: 'foundation',
+        title: 'امتحان التأسيس السهل (A1–A2)',
+        timePerQuestion: 30,
+        questions: [
+          {
+            contextAr: 'عايز تتأكد إن اللي معاك في المكالمة سامعينك كويس:',
+            promptEn: "You just joined the call and turned on your mic.",
+            questionAr: 'تقول إيه بجملة قصيرة وسهلة؟',
+            options: [
+              { text: "Hi everyone, can you hear me okay?", correct: true },
+              { text: "Are my voice working?", correct: false },
+              { text: "Listen to me now.", correct: false },
+              { text: "Hello, I hear my mic.", correct: false }
+            ],
+            explanation: "'Can you hear me okay?' أسهل وأشهر جملة لبداية أي مكالمة أونلاين."
+          },
+          {
+            contextAr: 'حد سألك لو الميعاد الساعة 3 مناسب ليك:',
+            promptEn: "Can we meet at 3 PM today?",
+            questionAr: 'إزاي توافق بأسلوب بسيط وطبيعي؟',
+            options: [
+              { text: "Yes, 3 PM works for me.", correct: true },
+              { text: "Yes, 3 PM is working my time.", correct: false },
+              { text: "3 PM is good me.", correct: false },
+              { text: "I agree 3 PM.", correct: false }
+            ],
+            explanation: "'3 PM works for me' معناها الساعة 3 مناسبة ليا — قصيرة وسهلة جداً."
+          },
+          {
+            contextAr: 'محتاج دقيقة تفتح ملف أو تشوف رسالة قبل ما ترد:',
+            promptEn: "Can you check the email I just sent?",
+            questionAr: 'تقوله إيه بلطف؟',
+            options: [
+              { text: "Wait me please.", correct: false },
+              { text: "Give me one second, please.", correct: true },
+              { text: "Stop one minute.", correct: false },
+              { text: "I opening now.", correct: false }
+            ],
+            explanation: "'Give me one second, please' سهلة وطبيعية وبتستخدم طول اليوم."
+          },
+          {
+            contextAr: 'عندك سؤال سريع في الاجتماع وعايز تستأذن تسأله:',
+            promptEn: "You want to ask something simple.",
+            questionAr: 'تبدأ كلامك بإيه؟',
+            options: [
+              { text: "Excuse me, I have a quick question.", correct: true },
+              { text: "I want ask one question now.", correct: false },
+              { text: "Listen, question for you.", correct: false },
+              { text: "Can I questioning you?", correct: false }
+            ],
+            explanation: "'Excuse me, I have a quick question' بسيطة ومؤدبة جداً."
+          },
+          {
+            contextAr: 'فهمت الشرح اللي زميلك قاله وعايز تأكدله:',
+            promptEn: "So we'll send the update tomorrow morning. Clear?",
+            questionAr: 'ترد عليه بإيه؟',
+            options: [
+              { text: "Yes, got it. Everything is clear!", correct: true },
+              { text: "Yes, I am clear you.", correct: false },
+              { text: "Understood tomorrow.", correct: false },
+              { text: "Okay yes finish.", correct: false }
+            ],
+            explanation: "'Got it. Everything is clear!' رد سريع وواثق وسهل النطق."
+          },
+          {
+            contextAr: 'محتاج مساعدة بسيطة من زميلك في مهمة:',
+            promptEn: "You're stuck on a small part of your task.",
+            questionAr: 'تطلب منه المساعدة إزاي ببساطة؟',
+            options: [
+              { text: "Help me now.", correct: false },
+              { text: "Could you help me with this for a minute?", correct: true },
+              { text: "I need you do this for me.", correct: false },
+              { text: "Can you helping me?", correct: false }
+            ],
+            explanation: "'Could you help me with this for a minute?' مهذبة وخفيفة جداً."
+          },
+          {
+            contextAr: 'زميلك قال فكرة كويسة وإنت موافق عليها:',
+            promptEn: "Let's start with the easy part first.",
+            questionAr: 'ترد بإيه بطبيعية؟',
+            options: [
+              { text: "Sounds good! I agree with you.", correct: true },
+              { text: "I am agree with your plan.", correct: false },
+              { text: "Yes, very agree.", correct: false },
+              { text: "Good thinking yes.", correct: false }
+            ],
+            explanation: "افتكر دايماً: بنقول 'I agree' مش 'I am agree'!"
+          },
+          {
+            contextAr: 'المكالمة خلصت وعايز تشكر الناس وتقفل بذوق:',
+            promptEn: "Alright, thanks everyone. See you tomorrow!",
+            questionAr: 'تختم كلامك بإيه؟',
+            options: [
+              { text: "Thanks everyone, have a great day!", correct: true },
+              { text: "Okay close meeting.", correct: false },
+              { text: "Thank you, finish.", correct: false },
+              { text: "Goodbye tomorrow.", correct: false }
+            ],
+            explanation: "'Thanks everyone, have a great day!' نهاية دافئة وواثقة لكل مكالمة."
+          }
+        ]
+      };
 
       const REACTION_EXAM = {
         id: 'reaction',
@@ -1811,6 +2119,10 @@
       ];
 
       const SHADOWING_ITEMS = [
+        { id: 'sh-a1', category: '🌱 سهل للمبتدئين (A1–A2)', sentence: 'Hi **everyone**, can you **hear** me okay?', plain: 'Hi everyone, can you hear me okay?', connected: 'Hi everyone, can-ya hear me okay?', meaning: 'أسهل جملة تبدأ بيها أي مكالمة أونلاين.', tip: 'انطقها بهدوء وابتسامة — هتفتحلك الكلام بدون توتر.' },
+        { id: 'sh-a2', category: '🌱 سهل للمبتدئين (A1–A2)', sentence: 'Sorry, could you **say** that again **slowly**?', plain: 'Sorry, could you say that again slowly?', connected: 'Sorry, couldja say that-again slowly?', meaning: 'لما حد يتكلم بسرعة وعايزه يعيد بهدوء.', tip: 'جملة ذهبية لأي مستوى — بتخلي اللي قدامك يبطأ ويوضحلك فوراً.' },
+        { id: 'sh-a3', category: '🌱 سهل للمبتدئين (A1–A2)', sentence: 'Give me **one second**, please.', plain: 'Give me one second, please.', connected: 'Gimme one second, please.', meaning: 'لما تحتاج ثانية تفتح ملف أو تجمع فكرتك.', tip: 'قصيرة وسهلة وبتديك ثقة بدل السكوت المفاجئ.' },
+        { id: 'sh-a4', category: '🌱 سهل للمبتدئين (A1–A2)', sentence: 'Excuse me, I have a **quick question**.', plain: 'Excuse me, I have a quick question.', connected: 'Excuse me, I-have-a quick question.', meaning: 'أبسط طريقة تستأذن بيها تسأل سؤال في الاجتماع.', tip: 'شدد على quick question عشان الكل ينتبهلك.' },
         { id: 'sh-1', category: 'المقاطعة والدخول', sentence: 'Sorry to **jump in**, can I **add** one quick point?', plain: 'Sorry to jump in, can I add one quick point?', connected: 'Sorry ta jump-in, can-I add one quick point?', meaning: 'لما تحب تدخل في نقاش سريع في الاجتماع بلطف وحزم.', tip: 'اربط jump + in كأنها كلمة واحدة (jump-in) وخلّي نبرتك هادية.' },
         { id: 'sh-2', category: 'المقاطعة والدخول', sentence: 'Before we **move on**, could we **double-check** the deadline?', plain: 'Before we move on, could we double-check the deadline?', connected: 'Before we moo-von, could we double-check the deadline?', meaning: 'توقّف النقاش بأدب قبل ما ينقلوا لنقطة تانية.', tip: 'اربط move + on (moo-von) وشدد على double-check و deadline.' },
         { id: 'sh-3', category: 'كسب وقت للتفكير', sentence: 'That’s a **great question**—let me **think** about that for a second.', plain: "That's a great question, let me think about that for a second.", connected: 'Thatsa great question—lemme think-about that fer-a second.', meaning: 'بتكسبك 4 ثواني تفكير لما تتسأل سؤال مفاجئ.', tip: 'خفف let me لـ lemme و for a لـ fer-a.' },
@@ -1826,6 +2138,8 @@
       ];
 
       const SPRINT_TOPICS = [
+        { tag: '🌱 سهل A1 · My Day', en: 'Talk simply about your normal workday: when you start, what you do, and what you like about it.', ar: 'اتكلم ببساطة عن يوم شغلك العادي: بتبدأ إمتى، بتعمل إيه، وإيه اللي بتحبه فيه.', bridges: ['Usually, I start work at...', 'Every day, I work on...', 'I like it because...', 'After work, I usually...'] },
+        { tag: '🌱 سهل A2 · Today Task', en: 'Tell a friendly teammate what you finished yesterday and one simple thing you will do today.', ar: 'قول لزميلك ببساطة حاجة خلصتها إمبارح وحاجة واحدة هتعملها النهاردة.', bridges: ['Yesterday, I finished...', 'Today, I am working on...', 'It is easy / a bit hard because...', 'I hope to finish by...'] },
         { tag: 'Status Update', en: 'Give a 60-second update on a project you worked on recently: what went well, one challenge, and the next step.', ar: 'قدم تحديث لمدة دقيقة عن مشروع اشتغلت عليه: إيه اللي مشي كويس، تحدي واحد، والخطوة الجاية.', bridges: ['Overall, things are moving well...', 'One challenge we ran into was...', 'To handle that, we...', 'Next up, I’ll focus on...'] },
         { tag: 'Explaining a Delay', en: 'Tell your manager why a deadline needs two extra days—sound calm, solution-focused, and professional.', ar: 'اشرح لمديرك ليه المهمة محتاجة يومين زيادة — خليك هادي وركز على الحل.', bridges: ['I wanted to flag this early...', 'The main reason is...', 'To minimize the impact...', 'By Thursday, we’ll have...'] },
         { tag: 'Defending an Idea', en: 'Convince your team to adopt a new tool or workflow that will save time every week.', ar: 'أقنع فريقك في دقيقة باستخدام أداة أو طريقة شغل جديدة هتوفر وقت.', bridges: ['Right now, we lose a lot of time on...', 'If we switch to...', 'The big win here is...', 'We could test it for one week...'] },
@@ -1835,6 +2149,10 @@
       ];
 
       const NATURAL_UPGRADES = [
+        { id: 'up-a1', category: '🌱 أساسيات سهلة (A1–A2)', textbook: 'Repeat please.', natural: 'Sorry, could you say that again slowly?', meaning: 'أسهل وألطف طريقة تطلب بيها الإعادة ببطء.', example: "Sorry, could you say that again slowly? I want to make sure I got it." },
+        { id: 'up-a2', category: '🌱 أساسيات سهلة (A1–A2)', textbook: 'Wait one minute.', natural: 'Give me one second, please.', meaning: 'جملة قصيرة وسهلة لما تحتاج ثانية ترتب فيها نفسك.', example: "Give me one second, please—I'm opening the file right now." },
+        { id: 'up-a3', category: '🌱 أساسيات سهلة (A1–A2)', textbook: 'I am agree.', natural: 'I agree with you. / Sounds good!', meaning: 'تصحيح أشهر غلطة بسيطة — بنقول I agree بدون am.', example: "Sounds good! I agree with you on starting with the first step." },
+        { id: 'up-a4', category: '🌱 أساسيات سهلة (A1–A2)', textbook: '3 PM is good me.', natural: '3 PM works for me.', meaning: 'أسهل جملة للموافقة على أي ميعاد اجتماع.', example: "Sure, 3 PM works for me. See you then!" },
         { id: 'up-1', category: 'كسب وقت للتفكير', textbook: 'Ummm... wait... let me think...', natural: "That's a good question—let me think about that for a second.", meaning: 'بدل الصمت المحرج لما حد يسألك فجأة في الاجتماع.', example: "That's a good question—let me think about that for a second. I'd prioritize the mobile fix first." },
         { id: 'up-2', category: 'كسب وقت للتفكير', textbook: 'How do I say this in English?', natural: "How do I put this... / What's the best way to phrase this?", meaning: 'لما الكلمة تروح من بالك في نص الكلام.', example: "The workflow feels—how do I put this—a little heavier than it needs to be." },
         { id: 'up-3', category: 'كسب وقت للتفكير', textbook: 'Wait, I forgot what I wanted to say.', natural: 'I just lost my train of thought for a second.', meaning: 'لو نسيت النقطة اللي كنت هتقولها.', example: "Sorry, I just lost my train of thought for a second—oh right, the timeline." },
@@ -1854,12 +2172,14 @@
       ];
 
       const LEVEL_TRACK = [
-        { num: 1, code: 'B1', name: 'كسر الصمت في الاجتماعات', minXp: 0, targetXp: 80, rate: 0.95, examSec: 20, audioOnly: false, focusAr: 'تقديم تحديث واضح في الـ Standup والتعامل مع انقطاع الصوت.', scenarioId: 'daily-standup' },
-        { num: 2, code: 'B1+', name: 'دخول النقاش والمقاطعة بذوق', minXp: 80, targetXp: 180, rate: 1.0, examSec: 18, audioOnly: false, focusAr: 'المقاطعة المهذبة وسط النقاش السريع وسرعة الرد تحت المؤقت.', scenarioId: 'jumping-in' },
-        { num: 3, code: 'B2', name: 'الثبات عند الأسئلة المفاجئة', minXp: 180, targetXp: 300, rate: 1.05, examSec: 16, audioOnly: false, focusAr: 'كسب وقت تفكير بدون صمت محرج واجتياز الامتحان الشفوي.', scenarioId: 'put-on-the-spot' },
-        { num: 4, code: 'B2+', name: 'الاختلاف المهني والإقناع', minXp: 300, targetXp: 450, rate: 1.1, examSec: 14, audioOnly: false, focusAr: 'الاعتراض الذكي بدون صدام وطرح حلول وسط بثقة.', scenarioId: 'polite-disagreement' },
-        { num: 5, code: 'C1', name: 'إدارة العملاء ووضع المكالمة', minXp: 450, targetXp: 650, rate: 1.14, examSec: 12, audioOnly: true, focusAr: 'عرض الأفكار في 5 دقائق والاعتماد على السمع بدون نص.', scenarioId: 'client-call' },
-        { num: 6, code: 'C2+', name: 'طلاقة تنفيذية وتحدي لا نهائي', minXp: 650, targetXp: 900, rate: 1.2, examSec: 10, audioOnly: true, focusAr: 'سرعة عالية ووقت رد 10 ثواني وتحديات قيادية مستمرة.', scenarioId: 'job-interview' }
+        { num: 1, code: 'A1', name: 'أول خطوة بدون خوف (تأسيس)', minXp: 0, targetXp: 50, rate: 0.82, examSec: 30, audioOnly: false, showAr: true, focusAr: 'جمل قصيرة جداً (4–6 كلمات) بصوت بطيء وترجمة ظاهرة لكسر رهبة الكلام.', scenarioId: 'a1-first-call' },
+        { num: 2, code: 'A2', name: 'أساسيات الكلام في الشغل', minXp: 50, targetXp: 120, rate: 0.86, examSec: 26, audioOnly: false, showAr: true, focusAr: 'طلب الإعادة ببطء، الموافقة على المواعيد، وسؤال بسيط بوضوح.', scenarioId: 'a2-simple-work' },
+        { num: 3, code: 'A2+', name: 'بناء جملة كاملة بثقة', minXp: 120, targetXp: 200, rate: 0.92, examSec: 22, audioOnly: false, showAr: false, focusAr: 'التدريب على التأسيس السهل والسباق القصير (30 ثانية) بدون توقف.', scenarioId: 'a2-simple-work' },
+        { num: 4, code: 'B1', name: 'كسر الصمت في الاجتماعات', minXp: 200, targetXp: 300, rate: 0.96, examSec: 20, audioOnly: false, showAr: false, focusAr: 'تقديم تحديث واضح في الـ Standup والتعامل مع العقبات وانقطاع الصوت.', scenarioId: 'daily-standup' },
+        { num: 5, code: 'B1+', name: 'دخول النقاش والمقاطعة بذوق', minXp: 300, targetXp: 420, rate: 1.02, examSec: 18, audioOnly: false, showAr: false, focusAr: 'المقاطعة المهذبة وسط النقاش السريع وسرعة الرد تحت المؤقت.', scenarioId: 'jumping-in' },
+        { num: 6, code: 'B2', name: 'الثبات عند الأسئلة المفاجئة', minXp: 420, targetXp: 560, rate: 1.06, examSec: 15, audioOnly: false, showAr: false, focusAr: 'كسب وقت تفكير بدون صمت محرج واجتياز الامتحان الشفوي.', scenarioId: 'put-on-the-spot' },
+        { num: 7, code: 'C1', name: 'الإقناع وإدارة العملاء', minXp: 560, targetXp: 740, rate: 1.12, examSec: 13, audioOnly: true, showAr: false, focusAr: 'الاختلاف المهني وعرض الأفكار في 5 دقائق بوضع المكالمة بدون نص.', scenarioId: 'client-call' },
+        { num: 8, code: 'C2+', name: 'طلاقة تنفيذية وتحدي لا نهائي', minXp: 740, targetXp: 1000, rate: 1.18, examSec: 10, audioOnly: true, showAr: false, focusAr: 'سرعة عالية ووقت رد 10 ثواني وتحديات قيادية مستمرة مهما وصل مستواك.', scenarioId: 'job-interview' }
       ];
 
       // =========================================================================
@@ -1899,7 +2219,7 @@
           examHistory: [],
           bestScores: {},
           voiceName: '',
-          voiceRate: 1.0
+          voiceRate: 0.85
         };
       }
 
@@ -1924,10 +2244,11 @@
       function getEffectiveDifficulty() {
         const mode = state.difficultyMode || 'auto';
         const cur = getCurrentLevelObj();
-        if (mode === 'normal') return { rate: 0.95, examSec: 20, audioOnly: false, label: 'مريح' };
-        if (mode === 'hard') return { rate: 1.1, examSec: 14, audioOnly: false, label: 'ضغط اجتماع' };
-        if (mode === 'executive') return { rate: 1.18, examSec: 11, audioOnly: true, label: 'تحدي C2' };
-        return { rate: cur.rate, examSec: cur.examSec, audioOnly: cur.audioOnly, label: `تلقائي (${cur.code})` };
+        if (mode === 'beginner') return { rate: 0.82, examSec: 30, audioOnly: false, showAr: true, label: 'مريح للمبتدئين (A1–A2)' };
+        if (mode === 'normal') return { rate: 0.95, examSec: 20, audioOnly: false, showAr: false, label: 'متوسط' };
+        if (mode === 'hard') return { rate: 1.1, examSec: 14, audioOnly: false, showAr: false, label: 'ضغط اجتماع' };
+        if (mode === 'executive') return { rate: 1.18, examSec: 11, audioOnly: true, showAr: false, label: 'تحدي C2' };
+        return { rate: cur.rate, examSec: cur.examSec, audioOnly: cur.audioOnly, showAr: !!cur.showAr, label: `تلقائي (${cur.code})` };
       }
 
       function saveState() {
@@ -2392,6 +2713,11 @@
         showToast(`🎯 الصعوبة الآن: ${eff.label} (سرعة ${eff.rate}x · وقت ${eff.examSec}s)`);
       });
 
+      document.getElementById('btn-start-placement-hero').addEventListener('click', () => {
+        switchTab('exams');
+        startMcqExam(PLACEMENT_EXAM);
+      });
+
       document.getElementById('btn-level-gate').addEventListener('click', () => {
         const cur = getCurrentLevelObj();
         switchTab('exams');
@@ -2400,7 +2726,8 @@
           startOralExam();
         } else {
           showToast(`🏆 جيب 70% أو أكتر عشان تعدّي للمستوى ${cur.num + 1} فوراً!`);
-          startMcqExam(cur.num % 2 === 1 ? REACTION_EXAM : UPGRADE_EXAM);
+          const gateExam = cur.num <= 2 ? FOUNDATION_EXAM : (cur.num % 2 === 1 ? REACTION_EXAM : UPGRADE_EXAM);
+          startMcqExam(gateExam);
         }
       });
 
@@ -2465,12 +2792,14 @@
       function speakPartnerLine(rate = null) {
         if (!currentScenario) return;
         const turn = currentScenario.turns[currentTurnIdx];
-        speakText(turn.partner, rate, () => setPartnerSpeakingUI(false), () => setPartnerSpeakingUI(true));
+        const effRate = rate !== null ? rate : (currentScenario.slowRate || getEffectiveDifficulty().rate);
+        speakText(turn.partner, effRate, () => setPartnerSpeakingUI(false), () => setPartnerSpeakingUI(true));
       }
 
       function renderRoleplayTurn() {
         stopAllListening();
         const turn = currentScenario.turns[currentTurnIdx];
+        const eff = getEffectiveDifficulty();
         document.getElementById('rp-title').textContent = currentScenario.title;
         document.getElementById('rp-subtitle').textContent = currentScenario.subtitle;
         document.getElementById('rp-step-badge').textContent = `جولة ${currentTurnIdx + 1} من ${currentScenario.turns.length}`;
@@ -2480,7 +2809,8 @@
 
         const arEl = document.getElementById('rp-partner-ar');
         arEl.textContent = turn.partnerAr;
-        arEl.classList.add('hidden');
+        const showArNow = !!(currentScenario.autoShowAr || eff.showAr);
+        arEl.classList.toggle('hidden', !showArNow);
         applyAudioOnlyState(false);
 
         document.getElementById('rp-goal-ar').textContent = turn.goalAr;
@@ -2620,6 +2950,10 @@
 
       function renderExamHub() {
         const b = state.bestScores || {};
+        const plEl = document.getElementById('best-score-placement');
+        if (plEl) plEl.textContent = b.placement !== undefined ? `النتيجة: ${b.placement}%` : 'موصى به أولاً';
+        const fnEl = document.getElementById('best-score-foundation');
+        if (fnEl) fnEl.textContent = b.foundation !== undefined ? `أعلى درجة: ${b.foundation}%` : 'لم يُختبر';
         document.getElementById('best-score-reaction').textContent = b.reaction !== undefined ? `أعلى درجة: ${b.reaction}%` : 'لم يُختبر';
         document.getElementById('best-score-oral').textContent = b.oral !== undefined ? `أعلى درجة: ${b.oral}%` : 'لم يُختبر';
         document.getElementById('best-score-upgrade').textContent = b.upgrade !== undefined ? `أعلى درجة: ${b.upgrade}%` : 'لم يُختبر';
@@ -2629,7 +2963,7 @@
         const hist = state.examHistory || [];
         document.getElementById('exam-history-count').textContent = `${hist.length} امتحان`;
         const el = document.getElementById('exam-history-list');
-        if (!hist.length) { el.textContent = 'لم تكمل أي امتحان بعد — ابدأ بأول امتحان وشوف مستواك الفعلي!'; return; }
+        if (!hist.length) { el.textContent = 'لم تكمل أي امتحان بعد — ابدأ باختبار تحديد المستوى أو الامتحان السهل (A1–A2)!'; return; }
         el.innerHTML = hist.slice(0, 8).map(h => `
           <div class="soft-box flex-between" style="padding: 10px 14px;">
             <div><strong style="color: var(--text-main);">${h.title}</strong><div style="font-size: 12px; color: var(--text-muted);">${h.level} · ${h.date}</div></div>
@@ -2648,7 +2982,10 @@
 
       function startMcqExam(examObj) {
         const eff = getEffectiveDifficulty();
-        currentMcqExam = { ...examObj, timePerQuestion: eff.examSec };
+        const scaledTime = (examObj.id === 'placement' || examObj.id === 'foundation')
+          ? Math.max(examObj.timePerQuestion || 30, eff.examSec)
+          : eff.examSec;
+        currentMcqExam = { ...examObj, timePerQuestion: scaledTime };
         lastExamType = examObj.id;
         mcqIndex = 0;
         mcqAnswers = [];
@@ -2680,7 +3017,9 @@
           optsEl.appendChild(btn);
         });
         document.getElementById('btn-mcq-next').textContent = mcqIndex === total - 1 ? '🏆 عرض نتيجتي النهائية' : 'السؤال التالي ←';
-        if (currentMcqExam.id === 'reaction') speakText(q.promptEn);
+        if (currentMcqExam.id === 'reaction' || currentMcqExam.id === 'placement' || currentMcqExam.id === 'foundation') {
+          speakText(q.promptEn, (currentMcqExam.id === 'placement' || currentMcqExam.id === 'foundation') ? 0.85 : null);
+        }
 
         mcqTimeLeft = currentMcqExam.timePerQuestion || 20;
         const badge = document.getElementById('mcq-timer-badge');
@@ -2729,24 +3068,40 @@
         t.style.color = isCorrect ? 'var(--emerald-dark)' : 'var(--coral-dark)';
         document.getElementById('mcq-explain-body').textContent = q.explanation;
         document.getElementById('mcq-explanation').classList.remove('hidden');
-        speakText(q.options[correctIdx].text);
+        speakText(q.options[correctIdx].text, (currentMcqExam.id === 'foundation' || currentMcqExam.id === 'placement') ? 0.88 : null);
       }
 
       function finishExam({ examId, title, score, breakdownHtml }) {
-        const cur = getCurrentLevelObj();
-        if (score >= 70 && cur.num < LEVEL_TRACK.length) {
-          state.manualUnlockedLevel = Math.max(state.manualUnlockedLevel || 1, cur.num + 1);
-          const nextLvl = LEVEL_TRACK[cur.num];
-          if (state.xp < nextLvl.minXp) state.xp = nextLvl.minXp;
+        let lvl = getLevelBadge(score);
+
+        if (examId === 'placement') {
+          let targetNum = 1;
+          if (score >= 95) { targetNum = 6; lvl = { label: '🔥 مستواك الحالي: B2 · قوي ومحتاج صقل', summary: 'مستواك أعلى مما تفتكر! فتحتلك لحد المستوى 6 (B2) عشان تتمرن على الأسئلة المفاجئة والضغط.' }; }
+          else if (score >= 75) { targetNum = 4; lvl = { label: '🌟 مستواك الحالي: B1 · أساس قوي للاجتماعات', summary: 'عندك أساس ممتاز! فتحتلك لحد المستوى 4 (B1) وتقدر كمان ترجع لتمارين A2 للتسخين.' }; }
+          else if (score >= 45) { targetNum = 2; state.difficultyMode = 'beginner'; state.voiceRate = 0.85; lvl = { label: '🌱 مستواك الحالي: A2 · بداية جميلة ومريحة', summary: 'ظبطتلك التطبيق على الوضع المريح (صوت أبطأ + ترجمة ظاهرة) وفتحتلك المستوى 1 و 2 تبدأ بيهم بثقة!' }; }
+          else { targetNum = 1; state.difficultyMode = 'beginner'; state.voiceRate = 0.80; lvl = { label: '🌱 مستواك الحالي: A1 · تأسيس سهل بدون خوف', summary: 'بداية ممتازة وصحية! ظبطتلك الصوت البطيء (0.8x) والترجمة التلقائية — ابدأ بأول مكالمة A1 وهتحس بفرق من أول يوم.' }; }
+
+          state.manualUnlockedLevel = Math.max(state.manualUnlockedLevel || 1, targetNum);
+          const placedObj = LEVEL_TRACK[targetNum - 1];
+          if (state.xp < placedObj.minXp) state.xp = placedObj.minXp;
+          rateInput.value = state.voiceRate;
+          document.getElementById('rate-label').textContent = `${Number(state.voiceRate).toFixed(2).replace(/\.00$/, '.0')}x`;
+        } else {
+          const cur = getCurrentLevelObj();
+          if (score >= 70 && cur.num < LEVEL_TRACK.length) {
+            state.manualUnlockedLevel = Math.max(state.manualUnlockedLevel || 1, cur.num + 1);
+            const nextLvl = LEVEL_TRACK[cur.num];
+            if (state.xp < nextLvl.minXp) state.xp = nextLvl.minXp;
+          }
         }
-        const lvl = getLevelBadge(score);
+
         state.bestScores = state.bestScores || {};
         state.bestScores[examId] = Math.max(state.bestScores[examId] || 0, score);
         state.examHistory = state.examHistory || [];
         state.examHistory.unshift({ examId, title, score, level: lvl.label, date: todayKey });
         state.examHistory = state.examHistory.slice(0, 20);
         addProgress(40, true);
-        if (score >= 70) launchConfetti();
+        if (score >= 50 || examId === 'placement') launchConfetti();
 
         document.getElementById('exam-res-level').textContent = lvl.label;
         document.getElementById('exam-res-title').textContent = title;
@@ -2758,6 +3113,8 @@
         showToast(`🏆 انتهى الامتحان! درجتك ${score}% (+40 XP)`);
       }
 
+      document.getElementById('btn-start-exam-placement').addEventListener('click', () => startMcqExam(PLACEMENT_EXAM));
+      document.getElementById('btn-start-exam-foundation').addEventListener('click', () => startMcqExam(FOUNDATION_EXAM));
       document.getElementById('btn-start-exam-reaction').addEventListener('click', () => startMcqExam(REACTION_EXAM));
       document.getElementById('btn-start-exam-upgrade').addEventListener('click', () => startMcqExam(UPGRADE_EXAM));
       document.getElementById('btn-mcq-audio').addEventListener('click', () => currentMcqExam && speakText(currentMcqExam.questions[mcqIndex].promptEn));
@@ -2861,7 +3218,9 @@
       document.getElementById('btn-exam-oral-exit').addEventListener('click', () => { showExamView('exam-hub-view'); renderExamHub(); });
       document.getElementById('btn-exam-back-hub').addEventListener('click', () => { showExamView('exam-hub-view'); renderExamHub(); });
       document.getElementById('btn-exam-retry').addEventListener('click', () => {
-        if (lastExamType === 'reaction') startMcqExam(REACTION_EXAM);
+        if (lastExamType === 'placement') startMcqExam(PLACEMENT_EXAM);
+        else if (lastExamType === 'foundation') startMcqExam(FOUNDATION_EXAM);
+        else if (lastExamType === 'reaction') startMcqExam(REACTION_EXAM);
         else if (lastExamType === 'upgrade') startMcqExam(UPGRADE_EXAM);
         else startOralExam();
       });
