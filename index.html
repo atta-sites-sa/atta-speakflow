@@ -408,6 +408,14 @@
       position: relative;
       flex-shrink: 0;
     }
+    .call-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      border-radius: inherit;
+      display: block;
+    }
     .call-avatar.speaking::before {
       content: "";
       position: absolute;
@@ -510,44 +518,64 @@
       color: #081022;
     }
 
-    /* Face-to-Face Video Call Stage */
+    /* Photorealistic Face-to-Face Video Call & Live Chat */
     .f2f-stage {
       position: relative;
       border-radius: 22px;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 25%, #1D3E8A 0%, #0D1E46 65%, #071024 100%);
+      background: #081229;
       color: #FFFFFF;
-      min-height: 290px;
+      min-height: 310px;
       display: flex;
       flex-direction: column;
-      align-items: center;
       justify-content: space-between;
-      padding: 18px;
-      border: 2px solid rgba(56, 189, 248, 0.25);
-      box-shadow: 0 18px 36px -14px rgba(10, 24, 62, 0.55);
+      padding: 16px;
+      border: 2px solid var(--border-strong);
+      box-shadow: 0 18px 36px -14px rgba(10, 24, 62, 0.52);
+    }
+    .f2f-bg-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      transition: transform 0.6s ease, filter 0.3s ease;
+      z-index: 0;
+    }
+    .f2f-stage.speaking .f2f-bg-photo {
+      transform: scale(1.035);
+    }
+    .f2f-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(6, 14, 34, 0.56) 0%, rgba(6, 14, 34, 0.14) 42%, rgba(6, 14, 34, 0.86) 100%);
+      z-index: 1;
+      pointer-events: none;
     }
     .f2f-pip {
       position: absolute;
-      bottom: 14px;
+      top: 56px;
       inset-inline-end: 14px;
-      width: 108px;
-      height: 138px;
+      width: 96px;
+      height: 124px;
       border-radius: 16px;
       overflow: hidden;
-      background: rgba(8, 16, 36, 0.85);
-      border: 2px solid rgba(255, 255, 255, 0.3);
+      background: rgba(8, 16, 36, 0.82);
+      border: 2px solid rgba(255, 255, 255, 0.38);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 4px;
       font-size: 11px;
-      color: rgba(255, 255, 255, 0.82);
+      color: rgba(255, 255, 255, 0.88);
       z-index: 4;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(6px);
     }
     @media (max-width: 520px) {
-      .f2f-pip { width: 84px; height: 108px; bottom: 10px; inset-inline-end: 10px; }
+      .f2f-pip { width: 78px; height: 100px; top: 52px; inset-inline-end: 10px; }
     }
     .f2f-pip video {
       width: 100%;
@@ -555,49 +583,126 @@
       object-fit: cover;
       transform: scaleX(-1);
     }
-    .f2f-portrait-wrap {
-      position: relative;
-      width: 136px;
-      height: 136px;
+    .coach-pick-card {
       display: flex;
       align-items: center;
-      justify-content: center;
-      margin: 8px 0;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 15px;
+      background: var(--bg-soft);
+      border: 2px solid var(--border);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-family: inherit;
+      text-align: right;
+      color: var(--text-main);
     }
-    .f2f-portrait-wrap.speaking::before,
-    .f2f-portrait-wrap.speaking::after {
-      content: "";
-      position: absolute;
-      inset: -8px;
-      border-radius: 999px;
-      border: 2.5px solid rgba(56, 189, 248, 0.7);
-      animation: ringPulse 1.3s ease-out infinite;
+    .coach-pick-card:hover { border-color: var(--brand); }
+    .coach-pick-card.active {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      box-shadow: 0 4px 12px -4px rgba(21, 93, 252, 0.3);
     }
-    .f2f-portrait-wrap.speaking::after {
-      animation-delay: 0.45s;
-      border-color: rgba(251, 191, 36, 0.55);
+    .coach-pick-card img {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
     }
-    @keyframes talkMouth {
-      0%, 100% { transform: scaleY(0.35); }
-      35% { transform: scaleY(1.15); }
-      70% { transform: scaleY(0.65); }
+
+    /* Interactive Chat Feed */
+    .chat-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 390px;
+      overflow-y: auto;
+      padding: 14px;
+      border-radius: 18px;
+      background: var(--bg-soft);
+      border: 1.5px solid var(--border);
     }
-    .f2f-mouth {
-      transform-origin: center;
-      transform-box: fill-box;
-      transition: transform 0.15s ease;
+    .chat-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      max-width: 90%;
     }
-    .f2f-portrait-wrap.speaking .f2f-mouth {
-      animation: talkMouth 0.28s ease-in-out infinite;
+    .chat-row.from-user {
+      align-self: flex-start;
+      flex-direction: row;
     }
-    @keyframes blinkEye {
-      0%, 92%, 100% { transform: scaleY(1); }
-      96% { transform: scaleY(0.1); }
+    .chat-row.from-coach {
+      align-self: flex-end;
+      flex-direction: row-reverse;
     }
-    .f2f-eye {
-      transform-origin: center;
-      transform-box: fill-box;
-      animation: blinkEye 4.2s infinite;
+    .chat-avatar-sm {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1.5px solid var(--border-strong);
+    }
+    .chat-bubble {
+      padding: 11px 14px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.55;
+      box-shadow: 0 2px 8px rgba(15, 28, 58, 0.06);
+    }
+    .chat-row.from-user .chat-bubble {
+      background: linear-gradient(135deg, var(--brand) 0%, var(--brand-hover) 100%);
+      color: #FFFFFF;
+      border-bottom-right-radius: 4px;
+    }
+    .chat-row.from-coach .chat-bubble {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1.5px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .chat-tip-pill {
+      margin-top: 6px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--emerald-soft);
+      color: var(--text-main);
+      font-size: 12px;
+      border: 1px solid var(--emerald);
+    }
+
+    /* Voice Studio Audition Cards */
+    .voice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 8px;
+      max-height: 210px;
+      overflow-y: auto;
+      padding: 4px 2px;
+    }
+    .voice-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.13);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: left;
+    }
+    .voice-chip:hover { background: rgba(255, 255, 255, 0.22); }
+    .voice-chip.selected {
+      background: linear-gradient(135deg, #F59E0B, #FBBF24);
+      color: #1F1300;
+      border-color: #FFFFFF;
+      font-weight: 800;
     }
 
     /* Surprise Exam Word Tiles & Shake/Bounce */
@@ -708,46 +813,77 @@
         </div>
       </div>
 
-      <!-- Collapsible Audio & SFX Settings -->
-      <div id="voice-settings-panel" class="hidden animate-in stack-md" style="padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.2);">
-        <!-- 1-Tap Voice Personalities -->
+      <!-- Collapsible Full Voice Studio -->
+      <div id="voice-settings-panel" class="hidden animate-in stack-md" style="padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.22);">
+        <!-- 8 Tuned Voice Presets -->
         <div class="stack-sm">
           <div class="flex-between" style="font-size: 12.5px;">
-            <span style="color: rgba(255,255,255,0.92); font-weight: 800;">🎙️ اختار شخصية الصوت بضغطة واحدة (أصوات طبيعية فقط):</span>
-            <button id="btn-cycle-voice" type="button" class="btn btn-gold" style="padding: 5px 12px; font-size: 12px;">🎲 غيّر الصوت فوراً</button>
+            <span style="color: #FFFFFF; font-weight: 900;">🎛️ استوديو الأصوات — اختار من 8 شخصيات جاهزة أو كل أصوات جهازك:</span>
+            <div class="flex-row" style="gap: 6px;">
+              <button id="btn-cycle-voice" type="button" class="btn btn-gold" style="padding: 5px 12px; font-size: 12px;">🎲 غيّر الصوت فوراً</button>
+              <button id="btn-autospeak-toggle" type="button" class="btn btn-ghost-hero" style="font-size: 12px;">🔊 النطق التلقائي: شغال</button>
+            </div>
           </div>
-          <div class="flex-row" style="gap: 7px;">
-            <button type="button" data-persona="us-female" class="btn btn-ghost-hero persona-btn">👩 أمريكي ناعم</button>
-            <button type="button" data-persona="us-male" class="btn btn-ghost-hero persona-btn">👨 أمريكي واضح</button>
-            <button type="button" data-persona="uk-female" class="btn btn-ghost-hero persona-btn">👩 بريطاني راقي</button>
-            <button type="button" data-persona="uk-male" class="btn btn-ghost-hero persona-btn">👨 بريطاني رسمي</button>
+          <div class="flex-row" style="gap: 6px;">
+            <button type="button" data-persona="us-warm" class="btn btn-ghost-hero persona-btn">👩 Sarah (أمريكي دافئ)</button>
+            <button type="button" data-persona="us-deep" class="btn btn-ghost-hero persona-btn">👨 Marcus (أمريكي عميق)</button>
+            <button type="button" data-persona="uk-smooth" class="btn btn-ghost-hero persona-btn">👩 Claire (بريطاني راقي)</button>
+            <button type="button" data-persona="uk-calm" class="btn btn-ghost-hero persona-btn">👨 James (بريطاني هادئ)</button>
+            <button type="button" data-persona="au-friendly" class="btn btn-ghost-hero persona-btn">🇦🇺 أسترالي ودود</button>
+            <button type="button" data-persona="ie-soft" class="btn btn-ghost-hero persona-btn">🇮🇪 أيرلندي ناعم</button>
+            <button type="button" data-persona="slow-coach" class="btn btn-ghost-hero persona-btn">🐢 مدرب بطيء وواضح</button>
+            <button type="button" data-persona="fast-native" class="btn btn-ghost-hero persona-btn">⚡ زميل شغل سريع</button>
           </div>
         </div>
 
+        <!-- Full Device Voice Audition Library -->
+        <div class="stack-sm">
+          <div class="flex-between" style="font-size: 12px;">
+            <span style="color: rgba(255,255,255,0.9); font-weight: 800;">
+              كل الأصوات المتاحة على جهازك (<span id="voice-count-label">0</span> صوت — اضغط على أي صوت لتجربته واختياره):
+            </span>
+            <div class="flex-row" style="gap: 5px;">
+              <button type="button" data-vfilter="all" class="btn btn-ghost-hero vfilter-btn" style="padding: 3px 9px; font-size: 11.5px;">الكل</button>
+              <button type="button" data-vfilter="US" class="btn btn-ghost-hero vfilter-btn" style="padding: 3px 9px; font-size: 11.5px;">🇺🇸 US</button>
+              <button type="button" data-vfilter="GB" class="btn btn-ghost-hero vfilter-btn" style="padding: 3px 9px; font-size: 11.5px;">🇬🇧 UK</button>
+              <button type="button" data-vfilter="other" class="btn btn-ghost-hero vfilter-btn" style="padding: 3px 9px; font-size: 11.5px;">🌍 أخرى</button>
+              <label style="display:inline-flex; align-items:center; gap:4px; font-size:11.5px; color:rgba(255,255,255,0.85); cursor:pointer;">
+                <input id="voice-show-all-raw" type="checkbox" style="accent-color:#FBBF24;" />
+                <span>إظهار الكل</span>
+              </label>
+            </div>
+          </div>
+          <div id="voice-audition-grid" class="voice-grid"></div>
+        </div>
+
+        <!-- Fine Sliders: Speed, Pitch, Volume + Select Fallback -->
         <div class="grid-3" style="font-size: 12.5px;">
           <label class="stack-sm">
-            <span style="color: rgba(255,255,255,0.88); font-weight: 700;">أو اختر صوت محدد من جهازك:</span>
-            <select id="voice-select" class="field" style="padding: 8px 10px; font-size: 12.5px;">
-              <option value="">جاري تحميل الأصوات الطبيعية...</option>
-            </select>
+            <span style="color: rgba(255,255,255,0.88); font-weight: 700;">
+              السرعة: <strong id="rate-label" class="ltr" style="color:#FBBF24;">0.9x</strong>
+            </span>
+            <input id="voice-rate" type="range" min="0.65" max="1.35" step="0.05" value="0.9" style="width: 100%; accent-color: #FBBF24;" />
+          </label>
+          <label class="stack-sm">
+            <span style="color: rgba(255,255,255,0.88); font-weight: 700;">
+              عمق/نبرة الصوت: <strong id="pitch-label" class="ltr" style="color:#38BDF8;">0.95</strong>
+            </span>
+            <input id="voice-pitch" type="range" min="0.75" max="1.20" step="0.05" value="0.95" style="width: 100%; accent-color: #38BDF8;" />
           </label>
           <div class="stack-sm">
             <span style="color: rgba(255,255,255,0.88); font-weight: 700;">
-              السرعة: <strong id="rate-label" class="ltr" style="color:#FBBF24;">0.9x</strong> ·
-              النبرة: <strong id="pitch-label" class="ltr" style="color:#FBBF24;">1.0</strong>
+              مستوى الصوت: <strong id="vol-label" class="ltr" style="color:#34D399;">100%</strong>
             </span>
-            <div class="flex-row" style="gap: 8px; flex-wrap: nowrap;">
-              <input id="voice-rate" type="range" min="0.7" max="1.25" step="0.05" value="0.9" title="سرعة الكلام" style="width: 55%; accent-color: #FBBF24;" />
-              <input id="voice-pitch" type="range" min="0.85" max="1.15" step="0.05" value="1.0" title="نبرة الصوت" style="width: 45%; accent-color: #38BDF8;" />
+            <div class="flex-row" style="gap: 6px; flex-wrap: nowrap;">
+              <input id="voice-volume" type="range" min="0.2" max="1.0" step="0.1" value="1.0" style="width: 52%; accent-color: #34D399;" />
+              <button id="btn-test-voice" type="button" class="btn btn-gold" style="padding: 5px 10px; font-size: 12px;">🔊 اسمع</button>
+              <button id="btn-sfx-toggle" type="button" class="btn btn-ghost-hero" style="padding: 5px 9px; font-size: 11.5px;">🔔</button>
             </div>
           </div>
-          <div class="stack-sm">
-            <span style="color: rgba(255,255,255,0.88); font-weight: 700;">تجربة الصوت والمؤثرات</span>
-            <div class="flex-row" style="gap: 8px;">
-              <button id="btn-test-voice" type="button" class="btn btn-gold" style="padding: 7px 14px; font-size: 12.5px;">🔊 اسمع الصوت</button>
-              <button id="btn-sfx-toggle" type="button" class="btn btn-ghost-hero">🔔 المؤثرات: شغالة</button>
-            </div>
-          </div>
+        </div>
+        <select id="voice-select" class="hidden"></select>
+        <div style="font-size: 11.5px; color: rgba(255,255,255,0.78); background: rgba(0,0,0,0.2); padding: 8px 12px; border-radius: 10px;">
+          💡 <strong>نصيحة للآيفون:</strong> لو عايز أصوات بشرية طبيعية أكتر من Apple، افتح في الآيفون <em>الإعدادات ← تسهيلات الاستخدام ← المحتوى المنطوق ← الأصوات ← الإنجليزية</em> وحمّل أصوات <strong>Enhanced / Siri</strong> وهتظهر هنا فوراً!
         </div>
       </div>
     </header>
@@ -768,7 +904,7 @@
     <!-- ===================================================== -->
     <nav aria-label="أقسام التطبيق" class="nav-strip">
       <button type="button" data-tab="levels" class="tab-btn active">📊 المستويات والدايجرام</button>
-      <button type="button" data-tab="face2face" class="tab-btn">🎥 مكالمة Face-to-Face</button>
+      <button type="button" data-tab="face2face" class="tab-btn">💬 شات Face-to-Face</button>
       <button type="button" data-tab="exams" class="tab-btn">⚡ امتحانات ومفاجآت</button>
       <button type="button" data-tab="roleplay" class="tab-btn">🎙️ اجتماعات عمل</button>
       <button type="button" data-tab="shadowing" class="tab-btn">🎧 تظليل ونطق</button>
@@ -869,157 +1005,144 @@
       </section>
 
       <!-- ===================================================== -->
-      <!-- TAB F2F: LIVE FACE-TO-FACE LEVEL ASSESSMENT CALL      -->
+      <!-- TAB F2F: REAL HUMAN FACE-TO-FACE & OPEN-TOPIC CHAT    -->
       <!-- ===================================================== -->
       <section id="panel-face2face" class="tab-panel hidden stack-md animate-in">
-        <!-- Pre-Call Lobby / Active Call Stage -->
         <div id="f2f-call-card" class="card stack-md" style="padding: 18px 20px;">
           <div class="flex-between">
             <div>
-              <h2 style="margin: 0; font-size: 18px; font-weight: 900;">🎥 محادثة Face-to-Face لتحديد مستواك الحقيقي</h2>
+              <h2 style="margin: 0; font-size: 18px; font-weight: 900;">💬 شات ومكالمة Face-to-Face في أي موضوع في الدنيا</h2>
               <p style="margin: 2px 0 0; font-size: 13px; color: var(--text-muted);">
-                مكالمة فيديو مباشرة من 6 أسئلة متدرجة (من سهل جداً A1 إلى متقدم C1) — المدرب بيكلمك وجهاً لوجه، بيتفاعل مع كلامك، وفي الآخر بيديك تقرير كامل بمستواك الفعلي ونقاط قوتك وضعفك.
+                اختار الشخص الحقيقي اللي عايز تتكلم معاه، احكي له أي حاجة حصلتلك أو دردش معاه في أي موضوع (بالمايك أو بالكتابة)، ولما تحب اضغط <strong>«قيّم مستواي من كلامي»</strong> عشان تعرف مستواك الحقيقي.
               </p>
             </div>
-            <div class="flex-row" style="gap: 8px;">
-              <button id="btn-f2f-switch-coach" type="button" class="btn btn-soft" style="font-size: 12.5px;">🔄 غيّر المدرب والصوت</button>
+            <div class="flex-row" style="gap: 7px;">
+              <button id="btn-f2f-open-voices" type="button" class="btn btn-soft" style="font-size: 12.5px;">🎛️ غيّر الصوت</button>
               <button id="btn-f2f-camera" type="button" class="btn btn-soft" style="font-size: 12.5px;">📷 افتح كاميرتي</button>
+              <button id="btn-f2f-ai-toggle" type="button" class="btn btn-gold" style="font-size: 12.5px; padding: 8px 12px;">🧠 Gemini AI الحر</button>
             </div>
           </div>
 
-          <!-- Video Call Stage -->
-          <div class="f2f-stage">
-            <!-- Top Call Bar -->
+          <!-- Optional Free Gemini AI Brain Drawer (100% Real LLM on ANY topic!) -->
+          <div id="f2f-ai-panel" class="hidden soft-box stack-sm animate-in" style="padding: 14px 16px; border-color: var(--gold); background: var(--gold-soft);">
+            <div class="flex-between">
+              <strong style="font-size: 13.5px;">🧠 تفعيل الذكاء الاصطناعي الحقيقي (Gemini AI — مجاني)</strong>
+              <span id="f2f-ai-status" class="badge badge-brand">الوضع الذكي المدمج</span>
+            </div>
+            <p style="margin: 0; font-size: 12.5px; color: var(--text-main);">
+              التطبيق شغال معاك فوراً بدون أي إعدادات! لكن لو عايز ذكاء اصطناعي حقيقي يرد عليك زي بني آدم بالظبط في <strong>أي موضوع في العالم بدون أي حدود</strong> ويصلّح لك كل جملة، هات مفتاح مجاني في 30 ثانية من
+              <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color: var(--brand); font-weight: 800; text-decoration: underline;">Google AI Studio</a>
+              وحطه هنا (بيتحفظ على جهازك بس):
+            </p>
+            <div class="flex-row" style="gap: 8px;">
+              <input id="f2f-gemini-key" type="password" dir="ltr" class="field ltr" placeholder="AIzaSy... (اختياري — لمحادثة AI بلا حدود)" style="flex: 1; min-width: 190px; padding: 8px 12px; font-size: 13px;" />
+              <button id="btn-f2f-save-key" type="button" class="btn btn-emerald" style="padding: 8px 14px; font-size: 12.5px;">تفعيل Gemini ✓</button>
+              <button id="btn-f2f-clear-key" type="button" class="btn btn-soft" style="padding: 8px 11px; font-size: 12px;">مسح</button>
+            </div>
+          </div>
+
+          <!-- 4 REAL Human Partners Picker -->
+          <div id="f2f-coach-grid" class="grid-2" style="gap: 10px;">
+            <!-- Populated with real ./coaches/*.jpg portraits -->
+          </div>
+
+          <!-- Real Photo Video Call Stage -->
+          <div id="f2f-stage" class="f2f-stage">
+            <img id="f2f-bg-photo" class="f2f-bg-photo" src="./coaches/sarah.jpg" alt="شريك المحادثة الحقيقي" />
+            <div class="f2f-scrim"></div>
+
+            <!-- Top Live Call Bar -->
             <div class="flex-between" style="width: 100%; z-index: 3;">
               <div class="flex-row" style="gap: 8px;">
-                <span id="f2f-live-pill" class="hero-pill" style="background: rgba(16, 185, 129, 0.25); border-color: rgba(52, 211, 153, 0.5);">
+                <span class="hero-pill" style="background: rgba(16, 185, 129, 0.28); border-color: rgba(52, 211, 153, 0.6);">
                   <span style="width: 8px; height: 8px; border-radius: 999px; background: #34D399; display: inline-block;"></span>
-                  <span id="f2f-status-text">جاهز لبدء المكالمة</span>
+                  <span id="f2f-status-text">متصل الآن · جاهز للدردشة</span>
                 </span>
-                <span id="f2f-turn-pill" class="hero-pill">السؤال 0 / 6</span>
+                <span id="f2f-msg-count-pill" class="hero-pill">0 رسائل</span>
               </div>
               <span id="f2f-call-timer" class="hero-pill ltr-center" style="font-variant-numeric: tabular-nums;">00:00</span>
-            </div>
-
-            <!-- Animated Coach Face Portrait -->
-            <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 2; text-align: center; max-width: 560px;">
-              <div id="f2f-portrait-wrap" class="f2f-portrait-wrap">
-                <svg id="f2f-coach-svg" viewBox="0 0 140 140" style="width: 136px; height: 136px; filter: drop-shadow(0 10px 18px rgba(0,0,0,0.35));" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="coachBg" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stop-color="#38BDF8"/>
-                      <stop offset="100%" stop-color="#155DFC"/>
-                    </linearGradient>
-                  </defs>
-                  <circle cx="70" cy="70" r="66" fill="url(#coachBg)" stroke="rgba(255,255,255,0.45)" stroke-width="3"/>
-                  <!-- Shoulders / Blazer -->
-                  <path d="M24 126 C30 98, 48 92, 70 92 C92 92, 110 98, 116 126 Z" fill="#0F1C3A"/>
-                  <path d="M58 93 L70 112 L82 93 Z" fill="#FFFFFF"/>
-                  <!-- Neck -->
-                  <rect x="61" y="80" width="18" height="16" rx="7" fill="#F1C29B"/>
-                  <!-- Hair Back -->
-                  <path id="f2f-hair-back" d="M36 62 C34 30, 106 30, 104 62 L106 86 C96 92, 44 92, 34 86 Z" fill="#2A1D1A"/>
-                  <!-- Face -->
-                  <ellipse cx="70" cy="60" rx="26" ry="30" fill="#F6CCA7"/>
-                  <!-- Hair Front -->
-                  <path id="f2f-hair-front" d="M44 54 C44 30, 96 30, 96 54 C88 42, 74 39, 60 43 C52 45, 47 49, 44 54 Z" fill="#2A1D1A"/>
-                  <!-- Eyes -->
-                  <ellipse class="f2f-eye" cx="59" cy="58" rx="3.4" ry="3.8" fill="#182238"/>
-                  <ellipse class="f2f-eye" cx="81" cy="58" rx="3.4" ry="3.8" fill="#182238"/>
-                  <circle cx="60.2" cy="56.8" r="1.1" fill="#FFFFFF"/>
-                  <circle cx="82.2" cy="56.8" r="1.1" fill="#FFFFFF"/>
-                  <!-- Eyebrows -->
-                  <path d="M53 51 Q59 48 65 51" stroke="#2A1D1A" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-                  <path d="M75 51 Q81 48 87 51" stroke="#2A1D1A" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-                  <!-- Cheeks -->
-                  <ellipse cx="52" cy="66" rx="4.5" ry="2.5" fill="rgba(239, 68, 68, 0.2)"/>
-                  <ellipse cx="88" cy="66" rx="4.5" ry="2.5" fill="rgba(239, 68, 68, 0.2)"/>
-                  <!-- Animated Talking Mouth -->
-                  <ellipse class="f2f-mouth" cx="70" cy="74" rx="7.5" ry="4.5" fill="#991B1B"/>
-                  <path d="M62 72 Q70 77 78 72" stroke="#7F1D1D" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-                  <!-- Headset Mic -->
-                  <path d="M96 58 C100 68, 95 76, 80 76" stroke="#FBBF24" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-                  <circle cx="79" cy="76" r="2.6" fill="#FBBF24"/>
-                </svg>
-              </div>
-              <strong id="f2f-coach-name" style="font-size: 16px;">Emma · Speaking Coach (US)</strong>
-              <p id="f2f-coach-bubble" class="ltr" style="margin: 2px 0 0; font-size: 15.5px; font-weight: 700; line-height: 1.5; background: rgba(255,255,255,0.12); padding: 10px 16px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.2);">
-                Hi! Ready for a quick face-to-face chat? Press Start Call and let's discover your real speaking level together!
-              </p>
-              <p id="f2f-coach-ar" style="margin: 2px 0 0; font-size: 12.5px; color: rgba(255,255,255,0.82);">
-                أهلاً! جاهز لمكالمة سريعة وجهاً لوجه عشان نعرف مستواك الحقيقي في الكلام؟ اضغط "ابدأ المكالمة الآن".
-              </p>
             </div>
 
             <!-- Self Camera Picture-in-Picture -->
             <div id="f2f-pip" class="f2f-pip">
               <video id="f2f-self-video" autoplay playsinline muted class="hidden"></video>
               <div id="f2f-pip-placeholder" style="text-align: center; padding: 6px;">
-                <div style="font-size: 24px;">🧑🏻</div>
+                <div style="font-size: 22px;">📷</div>
                 <div>كاميرتك مقفولة</div>
               </div>
             </div>
 
-            <!-- Bottom Stage Controls -->
-            <div class="flex-row" style="margin-top: 12px; z-index: 3;">
-              <button id="btn-f2f-start" type="button" class="btn btn-emerald">📞 ابدأ المكالمة الآن</button>
-              <button id="btn-f2f-replay" type="button" class="btn btn-ghost-hero hidden">🔊 عيد كلام المدرب</button>
-              <button id="btn-f2f-toggle-ar" type="button" class="btn btn-ghost-hero hidden">الترجمة</button>
-              <button id="btn-f2f-end" type="button" class="btn btn-ghost-hero hidden" style="background: rgba(239,68,68,0.28); border-color: rgba(248,113,113,0.5);">إنهاء المكالمة</button>
+            <!-- Bottom Live Caption & Coach Identity -->
+            <div class="stack-sm" style="z-index: 3; margin-top: 130px; max-width: 760px;">
+              <div class="flex-between">
+                <div>
+                  <strong id="f2f-coach-name" style="font-size: 17px; text-shadow: 0 2px 8px rgba(0,0,0,0.6);">Sarah · أمريكية (مؤنسة وودودة)</strong>
+                  <div id="f2f-speaking-indicator" class="hidden" style="display:inline-flex; align-items:center; gap:5px; margin-inline-start: 8px; font-size:12px; color:#34D399; font-weight:800;">
+                    🔊 بتتكلم دلوقتي...
+                  </div>
+                </div>
+                <div class="flex-row" style="gap: 6px;">
+                  <button id="btn-f2f-replay" type="button" class="btn btn-ghost-hero">🔊 اسمع تاني</button>
+                  <button id="btn-f2f-clear-chat" type="button" class="btn btn-ghost-hero">شات جديد ↻</button>
+                </div>
+              </div>
+              <p id="f2f-coach-bubble" class="ltr" style="margin: 0; font-size: 15px; font-weight: 700; line-height: 1.5; background: rgba(8, 16, 36, 0.62); backdrop-filter: blur(8px); padding: 10px 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.2);">
+                Hey! Good to see you. Tell me anything—how's your day going, or what's on your mind right now?
+              </p>
             </div>
           </div>
 
-          <!-- Active Reply Controls (shown during call) -->
-          <div id="f2f-reply-area" class="hidden stack-md animate-in">
-            <div class="soft-box stack-sm" style="padding: 12px 15px;">
-              <div style="font-size: 13px; font-weight: 800; color: var(--brand);">
-                💡 تلميح للرد: <span id="f2f-hint-ar" style="font-weight: 600; color: var(--text-main);"></span>
-              </div>
-              <div id="f2f-quick-starters" class="ltr flex-row" style="gap: 7px;"></div>
-            </div>
+          <!-- Open-Topic Interactive Chat Feed -->
+          <div id="f2f-chat-feed" class="chat-feed"></div>
 
+          <!-- Quick Topic Icebreakers (optional, user can type/say ANYTHING!) -->
+          <div class="stack-sm">
+            <div style="font-size: 12px; font-weight: 700; color: var(--text-muted);">
+              اتكلم في أي حاجة تيجي في بالك — أو اضغط على موضوع سريع لو عايز بداية:
+            </div>
+            <div id="f2f-topic-chips" class="ltr flex-row" style="gap: 7px;"></div>
+          </div>
+
+          <!-- Chat Composer (Voice Mic + Text Input + Send + Analyze Level) -->
+          <div class="stack-sm">
             <div class="flex-row">
-              <button id="btn-f2f-mic" type="button" class="btn btn-primary" style="padding: 12px 20px; font-size: 15px;">
-                🎙️ <span id="f2f-mic-label">اضغط واتكلم مع المدرب</span>
+              <button id="btn-f2f-mic" type="button" class="btn btn-primary" style="padding: 11px 18px;">
+                🎙️ <span id="f2f-mic-label">اضغط واتكلم بصوتك</span>
               </button>
               <div id="f2f-wave" class="hidden soft-box flex-row" style="padding: 7px 12px; gap: 5px;">
                 <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
-                <span style="font-size: 12px; font-weight: 800; color: var(--brand);">المدرب بيسمعك الآن...</span>
+                <span style="font-size: 12px; font-weight: 800; color: var(--brand);">بسمعك الآن...</span>
               </div>
+              <button id="btn-f2f-analyze" type="button" class="btn btn-gold" style="margin-inline-start: auto; padding: 10px 15px; font-size: 13px;">
+                📊 قيّم مستواي من كلامي
+              </button>
             </div>
 
-            <textarea id="f2f-user-input" rows="3" dir="ltr" class="field ltr" placeholder="Speak naturally to your coach... (or type your reply if you're in a quiet place)"></textarea>
-
-            <div class="flex-between">
-              <span style="font-size: 12px; color: var(--text-muted);">اتكلم براحتك على طبيعتك — المدرب هيتفاعل مع كلامك ويحسب مستواك الحقيقي.</span>
-              <button id="btn-f2f-send" type="button" class="btn btn-emerald">إرسال الرد للمدرب ←</button>
+            <div class="flex-row" style="align-items: stretch; gap: 8px; flex-wrap: nowrap;">
+              <textarea id="f2f-user-input" rows="2" dir="ltr" class="field ltr" style="flex: 1;" placeholder="Write or speak about literally anything in English... (Enter to send)"></textarea>
+              <button id="btn-f2f-send" type="button" class="btn btn-emerald" style="padding: 0 20px; white-space: nowrap;">إرسال ←</button>
             </div>
           </div>
-
-          <!-- Conversation Transcript Preview -->
-          <div id="f2f-chat-log" class="hidden stack-sm" style="max-height: 220px; overflow-y: auto; padding-top: 8px; border-top: 1px solid var(--border);"></div>
         </div>
 
-        <!-- Detailed Face-to-Face Level Diagnostic Report Card -->
+        <!-- Detailed Level Diagnostic Report Card (triggered anytime from your free chat!) -->
         <div id="f2f-report-card" class="hidden card stack-md animate-in" style="padding: 22px; border-color: var(--emerald);">
           <div class="flex-between" style="padding-bottom: 14px; border-bottom: 1px solid var(--border);">
             <div class="stack-sm" style="gap: 4px;">
-              <span class="badge badge-emerald" style="width: fit-content;">📋 تقرير تحديد المستوى Face-to-Face</span>
-              <h3 id="f2f-report-level" style="margin: 2px 0 0; font-size: 22px; font-weight: 900; color: var(--brand);"></h3>
+              <span class="badge badge-emerald" style="width: fit-content;">📋 تقرير مستواك الحقيقي من الشات</span>
+              <h3 id="f2f-report-level" style="margin: 2px 0 0; font-size: 21px; font-weight: 900; color: var(--brand);"></h3>
               <p id="f2f-report-summary" style="margin: 0; font-size: 13.5px; color: var(--text-muted);"></p>
             </div>
             <div class="soft-box" style="padding: 14px 22px; text-align: center; border-color: var(--emerald);">
               <div id="f2f-report-score" class="ltr-center" style="font-size: 32px; font-weight: 900; color: var(--emerald-dark); line-height: 1.1;">0/100</div>
-              <div style="font-size: 12px; font-weight: 700; color: var(--text-muted);">درجة الطلاقة</div>
+              <div style="font-size: 12px; font-weight: 700; color: var(--text-muted);">درجة التحدث</div>
             </div>
           </div>
-
           <div id="f2f-report-metrics" class="grid-3"></div>
           <div id="f2f-report-advice" class="soft-box stack-sm" style="padding: 15px 16px;"></div>
-
           <div class="flex-between">
-            <button id="btn-f2f-restart" type="button" class="btn btn-soft">🔄 مكالمة تقييم جديدة</button>
-            <button id="btn-f2f-go-plan" type="button" class="btn btn-primary">ابدأ خطة تقوية مستوايا الآن ←</button>
+            <button id="btn-f2f-restart" type="button" class="btn btn-soft">💬 كمل الدردشة</button>
+            <button id="btn-f2f-go-plan" type="button" class="btn btn-primary">شوف خطتي والدايجرام ←</button>
           </div>
         </div>
       </section>
@@ -2654,93 +2777,117 @@
       // SPEECH SYNTHESIS (iOS Safari & Mobile Chrome Safe)
       // =========================================================================
       let availableVoices = [];
+      let allEnglishVoices = [];
+      let voiceAccentFilter = 'all';
       const hasTTS = typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
       const NOVELTY_VOICE_RE = /Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Eddy|Flo|Fred|Good News|Grandma|Grandpa|Jester|Junior|Kathy|Organ|Ralph|Reed|Rocko|Sandy|Shelley|Superstar|Trinoids|Whisper|Wobble|Zarvox|eSpeak/i;
 
       function scoreVoiceQuality(v) {
         let s = 0;
         if (/Premium|Enhanced|Natural|Neural|Online|Siri/i.test(v.name)) s += 100;
-        if (/Ava|Allison|Zoe|Nicky|Aaron|Samantha|Daniel|Karen|Moira|Serena|Martha|Arthur|Google US English|Google UK English|Microsoft Aria|Microsoft Jenny|Microsoft Guy/i.test(v.name)) s += 50;
-        if (/^en[-_](US|GB)/i.test(v.lang)) s += 20;
+        if (/Ava|Allison|Zoe|Nicky|Aaron|Samantha|Daniel|Karen|Moira|Serena|Martha|Arthur|Tessa|Rishi|Google US English|Google UK English|Microsoft Aria|Microsoft Jenny|Microsoft Guy|Microsoft Ryan|Microsoft Sonia/i.test(v.name)) s += 50;
+        if (/^en[-_](US|GB|AU|IE|CA)/i.test(v.lang)) s += 20;
         if (v.localService === false) s += 15;
         return s;
+      }
+
+      function renderVoiceAuditionGrid() {
+        const grid = document.getElementById('voice-audition-grid');
+        const countEl = document.getElementById('voice-count-label');
+        const showRaw = document.getElementById('voice-show-all-raw')?.checked;
+        const pool = showRaw ? allEnglishVoices : availableVoices;
+        const filtered = pool.filter(v => {
+          if (voiceAccentFilter === 'all') return true;
+          if (voiceAccentFilter === 'US') return /en[-_]US/i.test(v.lang);
+          if (voiceAccentFilter === 'GB') return /en[-_]GB/i.test(v.lang);
+          return !/en[-_](US|GB)/i.test(v.lang);
+        });
+        if (countEl) countEl.textContent = filtered.length;
+        if (!grid) return;
+        grid.innerHTML = '';
+        if (!filtered.length) {
+          grid.innerHTML = '<div style="font-size:12px; color:rgba(255,255,255,0.75); padding:8px;">لا توجد أصوات إضافية في هذا الفلتر — جرّب فلتر «الكل» أو فعّل «إظهار الكل».</div>';
+          return;
+        }
+        filtered.forEach(v => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isSel = v.name === state.voiceName;
+          btn.className = `voice-chip ltr ${isSel ? 'selected' : ''}`;
+          const flag = /US/i.test(v.lang) ? '🇺🇸' : /GB/i.test(v.lang) ? '🇬🇧' : /AU/i.test(v.lang) ? '🇦🇺' : /IE/i.test(v.lang) ? '🇮🇪' : /CA/i.test(v.lang) ? '🇨🇦' : '🌍';
+          const shortName = v.name.replace(/Microsoft |Google |English |United States|United Kingdom|\(.*?\)/gi, '').trim() || v.name;
+          btn.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${flag} ${shortName}</span><span style="flex-shrink:0;opacity:0.85;">${isSel ? '✓' : '▶'}</span>`;
+          btn.title = `${v.name} (${v.lang})`;
+          btn.addEventListener('click', () => {
+            state.voiceName = v.name;
+            saveState();
+            renderVoiceAuditionGrid();
+            showToast(`🔊 اخترت صوت: ${shortName} (${v.lang})`);
+            speakText("Hey! How do you like this voice for our chat today?", null, null, null, null, true);
+          });
+          grid.appendChild(btn);
+        });
       }
 
       function populateVoices() {
         if (!hasTTS) return;
         const raw = window.speechSynthesis.getVoices() || [];
-        const eng = raw.filter(v => /^en[-_]/i.test(v.lang));
-        const clean = eng.filter(v => !NOVELTY_VOICE_RE.test(v.name));
-        availableVoices = (clean.length ? clean : eng).sort((a, b) => scoreVoiceQuality(b) - scoreVoiceQuality(a));
+        allEnglishVoices = raw.filter(v => /^en[-_]/i.test(v.lang)).sort((a, b) => scoreVoiceQuality(b) - scoreVoiceQuality(a));
+        const clean = allEnglishVoices.filter(v => !NOVELTY_VOICE_RE.test(v.name));
+        availableVoices = clean.length ? clean : allEnglishVoices;
 
-        const select = document.getElementById('voice-select');
-        if (!availableVoices.length) return;
-        select.innerHTML = '';
-
-        availableVoices.slice(0, 18).forEach(v => {
-          const opt = document.createElement('option');
-          opt.value = v.name;
-          opt.textContent = `${v.name} (${v.lang})`;
-          if (state.voiceName === v.name) opt.selected = true;
-          select.appendChild(opt);
-        });
-
-        const currentValid = availableVoices.some(v => v.name === state.voiceName);
+        const currentValid = allEnglishVoices.some(v => v.name === state.voiceName);
         if (!currentValid && availableVoices.length) {
           state.voiceName = availableVoices[0].name;
-          select.value = state.voiceName;
         }
+        renderVoiceAuditionGrid();
       }
 
-      function selectVoicePersona(persona) {
+      const VOICE_PRESETS = {
+        'us-warm': { langRe: /en[-_]US/i, nameRe: /Ava|Allison|Zoe|Samantha|Nicky|Aria|Jenny|Google US English/i, rate: 0.92, pitch: 1.0, label: 'Sarah (أمريكي دافئ)' },
+        'us-deep': { langRe: /en[-_]US/i, nameRe: /Aaron|Alex|Guy|Andrew|Davis|Matthew|Tom|Male/i, rate: 0.90, pitch: 0.85, label: 'Marcus (أمريكي عميق)' },
+        'uk-smooth': { langRe: /en[-_]GB/i, nameRe: /Serena|Martha|Kate|Sonia|Libby|Female/i, rate: 0.92, pitch: 1.02, label: 'Claire (بريطاني راقي)' },
+        'uk-calm': { langRe: /en[-_]GB/i, nameRe: /Daniel|Arthur|Oliver|Ryan|George|Male/i, rate: 0.90, pitch: 0.88, label: 'James (بريطاني هادئ)' },
+        'au-friendly': { langRe: /en[-_]AU/i, nameRe: /Karen|Lee|Gordon|Catherine|Natasha|William/i, rate: 0.95, pitch: 0.98, label: 'أسترالي ودود' },
+        'ie-soft': { langRe: /en[-_]IE/i, nameRe: /Moira|Emily|Connor/i, rate: 0.92, pitch: 1.0, label: 'أيرلندي ناعم' },
+        'slow-coach': { langRe: /en[-_](US|GB)/i, nameRe: /Ava|Samantha|Daniel|Google|Natural/i, rate: 0.80, pitch: 0.94, label: 'مدرب بطيء وواضح' },
+        'fast-native': { langRe: /en[-_](US|GB)/i, nameRe: /Aaron|Alex|Daniel|Google|Natural/i, rate: 1.12, pitch: 0.96, label: 'زميل شغل سريع' }
+      };
+
+      function selectVoicePersona(persona, silent = false) {
         if (!availableVoices.length) populateVoices();
-        let match = null;
-        if (persona === 'us-female') {
-          match = availableVoices.find(v => /en[-_]US/i.test(v.lang) && /Ava|Allison|Zoe|Samantha|Nicky|Victoria|Aria|Jenny|Google US English/i.test(v.name))
-            || availableVoices.find(v => /en[-_]US/i.test(v.lang));
-          state.voicePitch = 1.04;
-        } else if (persona === 'us-male') {
-          match = availableVoices.find(v => /en[-_]US/i.test(v.lang) && /Aaron|Alex|Guy|Andrew|Davis|Matthew|Tom|Male/i.test(v.name))
-            || availableVoices.find(v => /en[-_]US/i.test(v.lang) && v.name !== state.voiceName)
-            || availableVoices.find(v => /en[-_]US/i.test(v.lang));
-          state.voicePitch = 0.92;
-        } else if (persona === 'uk-female') {
-          match = availableVoices.find(v => /en[-_]GB/i.test(v.lang) && /Serena|Martha|Kate|Stephanie|Sonia|Libby|Female/i.test(v.name))
-            || availableVoices.find(v => /en[-_]GB/i.test(v.lang));
-          state.voicePitch = 1.03;
-        } else if (persona === 'uk-male') {
-          match = availableVoices.find(v => /en[-_]GB/i.test(v.lang) && /Daniel|Arthur|Oliver|Ryan|George|Male/i.test(v.name))
-            || availableVoices.find(v => /en[-_]GB/i.test(v.lang));
-          state.voicePitch = 0.94;
-        }
-        if (match) {
-          state.voiceName = match.name;
-          document.getElementById('voice-select').value = match.name;
-        }
-        const pitchInput = document.getElementById('voice-pitch');
-        if (pitchInput) {
-          pitchInput.value = state.voicePitch || 1.0;
-          document.getElementById('pitch-label').textContent = Number(pitchInput.value).toFixed(2).replace(/\.00$/, '.0');
-        }
+        const cfg = VOICE_PRESETS[persona] || VOICE_PRESETS['us-warm'];
+        const match = availableVoices.find(v => cfg.langRe.test(v.lang) && cfg.nameRe.test(v.name))
+          || availableVoices.find(v => cfg.langRe.test(v.lang))
+          || availableVoices[0];
+
+        if (match) state.voiceName = match.name;
+        state.voiceRate = cfg.rate;
+        state.voicePitch = cfg.pitch;
+
+        const rEl = document.getElementById('voice-rate');
+        const pEl = document.getElementById('voice-pitch');
+        if (rEl) { rEl.value = cfg.rate; document.getElementById('rate-label').textContent = `${cfg.rate.toFixed(2).replace(/\.00$/, '.0')}x`; }
+        if (pEl) { pEl.value = cfg.pitch; document.getElementById('pitch-label').textContent = cfg.pitch.toFixed(2).replace(/\.00$/, '.0'); }
         saveState();
-        const label = match ? match.name : persona;
-        showToast(`🔊 تم تغيير الصوت إلى: ${label}`);
-        speakText("Hi there! This is my new voice. How does it sound for our English practice?");
+        renderVoiceAuditionGrid();
+        if (!silent) {
+          showToast(`🎛️ الشخصية الصوتية: ${cfg.label}`);
+          speakText("Hey! Nice to talk with you. Tell me anything on your mind today!", null, null, null, null, true);
+        }
       }
 
       function cycleNextVoice() {
         if (!availableVoices.length) populateVoices();
-        if (!availableVoices.length) {
-          showToast('لا توجد أصوات إنجليزية إضافية على هذا المتصفح');
-          return;
-        }
-        const idx = availableVoices.findIndex(v => v.name === state.voiceName);
-        const next = availableVoices[(idx + 1) % Math.min(availableVoices.length, 10)];
+        const pool = availableVoices.length ? availableVoices : allEnglishVoices;
+        if (!pool.length) { showToast('لا توجد أصوات إنجليزية إضافية على هذا المتصفح'); return; }
+        const idx = pool.findIndex(v => v.name === state.voiceName);
+        const next = pool[(idx + 1) % pool.length];
         state.voiceName = next.name;
-        document.getElementById('voice-select').value = next.name;
         saveState();
+        renderVoiceAuditionGrid();
         showToast(`🎙️ صوت جديد: ${next.name} (${next.lang})`);
-        speakText("Hello! Let's practice speaking English together with this voice.");
+        speakText("Hello! Let's chat in English with this voice.", null, null, null, null, true);
       }
 
       if (hasTTS) {
@@ -2750,7 +2897,11 @@
         document.getElementById('browser-env-notice').classList.remove('hidden');
       }
 
-      function speakText(text, rateOverride = null, onEnd = null, onStart = null, pitchOverride = null) {
+      function speakText(text, rateOverride = null, onEnd = null, onStart = null, pitchOverride = null, forceSpeak = false) {
+        if (!forceSpeak && state.autoSpeak === false) {
+          if (onEnd) onEnd();
+          return;
+        }
         if (!hasTTS) {
           document.getElementById('browser-env-notice').classList.remove('hidden');
           showToast('افتح الرابط في Safari أو Chrome لتشغيل الصوت والمايك');
@@ -2761,8 +2912,9 @@
           const doSpeak = () => {
             const utter = new SpeechSynthesisUtterance(text);
             utter.rate = rateOverride !== null ? rateOverride : Number(state.voiceRate || 0.92);
-            utter.pitch = pitchOverride !== null ? pitchOverride : Number(state.voicePitch || 1.0);
-            const match = availableVoices.find(v => v.name === state.voiceName);
+            utter.pitch = pitchOverride !== null ? pitchOverride : Number(state.voicePitch || 0.96);
+            utter.volume = state.voiceVolume !== undefined ? Number(state.voiceVolume) : 1.0;
+            const match = allEnglishVoices.find(v => v.name === state.voiceName) || availableVoices[0];
             if (match) { utter.voice = match; utter.lang = match.lang; }
             else utter.lang = 'en-US';
             if (onStart) utter.onstart = onStart;
@@ -2972,9 +3124,34 @@
         saveState();
       });
 
+      document.querySelectorAll('.vfilter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          voiceAccentFilter = btn.dataset.vfilter;
+          renderVoiceAuditionGrid();
+        });
+      });
+      document.getElementById('voice-show-all-raw').addEventListener('change', renderVoiceAuditionGrid);
+
+      const autoSpeakBtn = document.getElementById('btn-autospeak-toggle');
+      autoSpeakBtn.textContent = state.autoSpeak === false ? '🔇 النطق التلقائي: متوقف' : '🔊 النطق التلقائي: شغال';
+      autoSpeakBtn.addEventListener('click', function () {
+        state.autoSpeak = state.autoSpeak === false ? true : false;
+        this.textContent = state.autoSpeak ? '🔊 النطق التلقائي: شغال' : '🔇 النطق التلقائي: متوقف';
+        saveState();
+      });
+
+      const volInput = document.getElementById('voice-volume');
+      volInput.value = state.voiceVolume !== undefined ? state.voiceVolume : 1.0;
+      document.getElementById('vol-label').textContent = `${Math.round(Number(volInput.value) * 100)}%`;
+      volInput.addEventListener('input', (e) => {
+        state.voiceVolume = Number(e.target.value);
+        document.getElementById('vol-label').textContent = `${Math.round(state.voiceVolume * 100)}%`;
+        saveState();
+      });
+
       document.getElementById('btn-test-voice').addEventListener('click', () => {
         SFX.success();
-        speakText("Hey! Welcome to ATTA SpeakFlow. Ready to speak English confidently today?");
+        speakText("Hey! Welcome to ATTA SpeakFlow. Ready to speak English confidently today?", null, null, null, null, true);
       });
       document.getElementById('btn-dismiss-env').addEventListener('click', () => {
         document.getElementById('browser-env-notice').classList.add('hidden');
@@ -3247,7 +3424,12 @@
         document.getElementById('rp-title').textContent = currentScenario.title;
         document.getElementById('rp-subtitle').textContent = currentScenario.subtitle;
         document.getElementById('rp-step-badge').textContent = `جولة ${currentTurnIdx + 1} من ${currentScenario.turns.length}`;
-        document.getElementById('rp-avatar').textContent = currentScenario.initials;
+        const rpRoleLow = (currentScenario.partnerRole || '').toLowerCase();
+        const rpPhoto = /elena/.test(rpRoleLow) ? './coaches/claire.jpg'
+          : /(sarah|lina)/.test(rpRoleLow) ? './coaches/sarah.jpg'
+          : /(david|james)/.test(rpRoleLow) ? './coaches/james.jpg'
+          : './coaches/marcus.jpg';
+        document.getElementById('rp-avatar').innerHTML = `<img src="${rpPhoto}" alt="${currentScenario.partnerRole}" />`;
         document.getElementById('rp-partner-role').textContent = currentScenario.partnerRole;
         document.getElementById('rp-partner-text').textContent = turn.partner;
 
@@ -3965,216 +4147,468 @@
       document.getElementById('upgrade-search').addEventListener('input', (e) => { upgradeSearch = e.target.value; renderUpgradesGrid(); });
 
       // =========================================================================
-      // ENGINE A: FACE-TO-FACE LIVE LEVEL ASSESSMENT VIDEO CALL
+      // ENGINE A: REAL-HUMAN FACE-TO-FACE & OPEN-TOPIC INTERACTIVE AI CHAT
       // =========================================================================
       const F2F_COACHES = [
-        { name: 'Emma · Speaking Coach (US)', persona: 'us-female', hairColor: '#2A1D1A', hairBack: 'M36 62 C34 30, 106 30, 104 62 L106 86 C96 92, 44 92, 34 86 Z' },
-        { name: 'Daniel · Executive Coach (UK)', persona: 'uk-male', hairColor: '#3B2C22', hairBack: 'M42 56 C40 30, 100 30, 98 56 L96 64 C84 56, 56 56, 44 64 Z' }
+        {
+          id: 'sarah',
+          name: 'Sarah · أمريكية (ودودة ومؤنسة)',
+          shortName: 'Sarah',
+          roleAr: 'صديقة ومدربة محادثة · US',
+          photo: './coaches/sarah.jpg',
+          persona: 'us-warm',
+          greeting: "Hey! So good to see you. We can talk about literally anything—tell me how your day is going, a story that happened to you, or anything on your mind!"
+        },
+        {
+          id: 'marcus',
+          name: 'Marcus · أمريكي (شغل وكلام عفوي)',
+          shortName: 'Marcus',
+          roleAr: 'مهندس ومدرب تواصل · US',
+          photo: './coaches/marcus.jpg',
+          persona: 'us-deep',
+          greeting: "Hey man, great to connect! Forget textbooks—just talk to me like a friend. What's going on with you today?"
+        },
+        {
+          id: 'claire',
+          name: 'Claire · بريطانية (إنجليزي راقي)',
+          shortName: 'Claire',
+          roleAr: 'مدربة اجتماعات بريطانية · UK',
+          photo: './coaches/claire.jpg',
+          persona: 'uk-smooth',
+          greeting: "Hello there! Lovely to chat face to face. Feel free to bring up any topic you fancy—work, travel, movies, or just what happened today."
+        },
+        {
+          id: 'james',
+          name: 'James · بريطاني (هادي وقيادي)',
+          shortName: 'James',
+          roleAr: 'مدير تنفيذي وموجه · UK',
+          photo: './coaches/james.jpg',
+          persona: 'uk-calm',
+          greeting: "Good to see you! Take your time and speak naturally about whatever you'd like. What shall we talk about first?"
+        }
       ];
+
+      const FREE_CHAT_ICEBREAKERS = [
+        "Today was a crazy day at work...",
+        "Let's talk about football or sports!",
+        "I want to tell you about a trip I'm planning.",
+        "Honestly, I'm feeling a bit stressed lately.",
+        "I watched a great movie recently!",
+        "Can you ask me about my job and goals?"
+      ];
+
       let f2fCoachIdx = 0;
-      let f2fActive = false;
-      let f2fTurn = 0;
       let f2fSeconds = 0;
       let f2fTimerId = null;
       let f2fCamStream = null;
-      let f2fUserTurns = [];
+      let f2fMessages = []; // { role: 'user' | 'coach', text, tip? }
       let f2fUserName = '';
-      let f2fShowAr = true;
       let f2fLastSpokenLine = '';
+      let f2fBusy = false;
 
-      const F2F_SCRIPT = [
-        {
-          level: 'A1',
-          prompt: "Hi! It's great to talk face to face. Let's start easy—what's your name, and what do you do every day?",
-          ar: "أهلاً! مبسوط إني بتكلم معاك وجهاً لوجه. يلا نبدأ بالسهل — اسمك إيه وبتشتغل أو بتعمل إيه كل يوم؟",
-          hintAr: "قدّم نفسك ببساطة في جملة أو جملتين (اسمك + شغلك أو مجالك).",
-          starters: ["Hi! My name is...", "I work as a...", "Every day, I usually..."],
-          keywords: ['name', 'work', 'study', 'job', 'developer', 'designer', 'engineer', 'manager', 'student', 'team', 'company', 'every']
-        },
-        {
-          level: 'A2',
-          prompt: "Nice! And when do you usually need to speak English—in work meetings, with clients, or in daily life?",
-          ar: "جميل جداً! وإمتى عادةً بتحتاج تتكلم إنجليزي — في اجتماعات الشغل ولا مع عملاء ولا في الحياة اليومية؟",
-          hintAr: "قوله بتحتاج الإنجليزي فين بالضبط وإيه أكتر حاجة بتضايقك لما تتكلم.",
-          starters: ["Mostly in work meetings...", "I read well, but speaking feels...", "Sometimes I freeze when..."],
-          keywords: ['meeting', 'meetings', 'client', 'work', 'speak', 'speaking', 'read', 'hard', 'nervous', 'team', 'daily', 'english']
-        },
-        {
-          level: 'B1',
-          prompt: "Tell me about one task or project you worked on recently. What did you do, and how did it go?",
-          ar: "احكيلي عن مهمة أو مشروع اشتغلت عليه قريب — عملت إيه ومشي إزاي؟",
-          hintAr: "احكي في جملتين تلاتة: إيه المهمة + عملت فيها إيه + النتيجة كانت إيه.",
-          starters: ["Recently, I worked on...", "My part was to...", "In the end, it went..."],
-          keywords: ['recently', 'project', 'task', 'worked', 'finished', 'built', 'helped', 'because', 'finally', 'went', 'good', 'challenge']
-        },
-        {
-          level: 'B1–B2',
-          prompt: "Quick meeting moment! Imagine someone is speaking too fast on a call and you missed an important detail. What would you say right now?",
-          ar: "موقف اجتماع سريع! تخيل حد بيتكلم بسرعة في مكالمة وفاتتك تفصيلة مهمة — هتقوله إيه دلوقتي؟",
-          hintAr: "اطلب منه بأدب يعيد الجزء الأخير أبطأ أو يوضحهولك.",
-          starters: ["Sorry to jump in, could you...", "Could you say that again slowly?", "Could you walk me through that last part?"],
-          keywords: ['sorry', 'could', 'repeat', 'again', 'slowly', 'walk', 'clarify', 'missed', 'catch', 'part', 'please']
-        },
-        {
-          level: 'B2',
-          prompt: "Let me put you on the spot—suppose your manager asks you to finish a big task by tonight, but you already have too much work. How do you reply politely?",
-          ar: "سؤال مفاجئ! لو مديرك طلب منك تخلص شغل كبير النهاردة بس إنت مضغوط جداً — هترد عليه بذوق إزاي؟",
-          hintAr: "وضح إن جدولك مليان واطلب منه يحدد أي مهمة أهم تخلصها الأول.",
-          starters: ["I'd love to help, but right now...", "I've got a lot on my plate...", "Which task should I prioritize first?"],
-          keywords: ['busy', 'plate', 'prioritize', 'priority', 'today', 'tomorrow', 'push', 'happy', 'however', 'though', 'time', 'first']
-        },
-        {
-          level: 'C1',
-          prompt: "Last question! In your opinion, what makes someone sound truly confident in English meetings, and why?",
-          ar: "آخر سؤال! في رأيك، إيه اللي بيخلي الشخص يبان واثق فعلاً في الاجتماعات بالإنجليزي، وليه؟",
-          hintAr: "ادي رأيك + السبب + مثال صغير لو قدرت (قاعدة P-R-E).",
-          starters: ["Honestly, I think confidence comes from...", "The main reason is...", "Even if you make a small mistake..."],
-          keywords: ['honestly', 'think', 'believe', 'reason', 'because', 'clear', 'calm', 'simple', 'practice', 'example', 'confident', 'mistake']
+      function startF2FTimerIfNeeded() {
+        if (!f2fTimerId) {
+          f2fTimerId = setInterval(() => {
+            f2fSeconds++;
+            document.getElementById('f2f-call-timer').textContent = fmtTimer(f2fSeconds);
+          }, 1000);
         }
-      ];
-
-      function updateF2FCoachUI() {
-        const c = F2F_COACHES[f2fCoachIdx];
-        document.getElementById('f2f-coach-name').textContent = c.name;
-        document.getElementById('f2f-hair-back').setAttribute('fill', c.hairColor);
-        document.getElementById('f2f-hair-back').setAttribute('d', c.hairBack);
-        document.getElementById('f2f-hair-front').setAttribute('fill', c.hairColor);
       }
 
       function setF2FSpeaking(isSpeaking) {
-        document.getElementById('f2f-portrait-wrap').classList.toggle('speaking', isSpeaking);
-        if (f2fActive) {
-          document.getElementById('f2f-status-text').textContent = isSpeaking ? 'المدرب بيتكلم معاك...' : 'دورك تتكلم الآن 🎙️';
-        }
+        const stage = document.getElementById('f2f-stage');
+        const ind = document.getElementById('f2f-speaking-indicator');
+        if (stage) stage.classList.toggle('speaking', isSpeaking);
+        if (ind) ind.classList.toggle('hidden', !isSpeaking);
+        document.getElementById('f2f-status-text').textContent = isSpeaking ? 'بيتكلم معاك الآن 🔊' : 'متصل الآن · دورك تتكلم 🎙️';
       }
 
-      function f2fSpeak(text, rate = null) {
+      function f2fSpeak(text, force = false) {
         f2fLastSpokenLine = text;
-        const r = rate !== null ? rate : Math.min(1.0, Math.max(0.84, Number(state.voiceRate || 0.9)));
-        speakText(text, r, () => setF2FSpeaking(false), () => setF2FSpeaking(true));
+        speakText(text, null, () => setF2FSpeaking(false), () => setF2FSpeaking(true), null, force);
       }
 
-      function appendF2FLog(who, text) {
-        const log = document.getElementById('f2f-chat-log');
-        log.classList.remove('hidden');
-        const row = document.createElement('div');
-        row.className = 'soft-box';
-        row.style.cssText = `padding: 8px 12px; font-size: 12.5px; border-color: ${who === 'you' ? 'var(--brand)' : 'var(--border)'};`;
-        row.innerHTML = `<strong style="color: ${who === 'you' ? 'var(--brand)' : 'var(--emerald-dark)'};">${who === 'you' ? 'أنت:' : F2F_COACHES[f2fCoachIdx].name.split('·')[0].trim() + ':'}</strong> <span class="ltr">${text}</span>`;
-        log.appendChild(row);
-        log.scrollTop = log.scrollHeight;
+      function renderF2FCoachGrid() {
+        const grid = document.getElementById('f2f-coach-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        F2F_COACHES.forEach((c, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `coach-pick-card ${idx === f2fCoachIdx ? 'active' : ''}`;
+          btn.innerHTML = `
+            <img src="${c.photo}" alt="${c.shortName}" />
+            <div style="min-width: 0;">
+              <div style="font-size: 13.5px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${c.shortName}</div>
+              <div style="font-size: 11.5px; color: var(--text-muted);">${c.roleAr}</div>
+            </div>
+          `;
+          btn.addEventListener('click', () => {
+            f2fCoachIdx = idx;
+            updateF2FCoachUI();
+            selectVoicePersona(c.persona, true);
+            showToast(`🎥 بتتكلم الآن مع ${c.shortName}`);
+            f2fSpeak(c.greeting, true);
+          });
+          grid.appendChild(btn);
+        });
       }
 
-      function buildNaturalCoachReaction(turnIdx, userText) {
-        const words = tokenize(userText);
-        if (turnIdx === 0) {
-          const nameMatch = userText.match(/(?:name is|i'm|i am|call me)\s+([a-z]{2,15})/i);
-          if (nameMatch && !/good|fine|well|working|ready|here/i.test(nameMatch[1])) {
-            f2fUserName = nameMatch[1][0].toUpperCase() + nameMatch[1].slice(1);
-          }
-          return f2fUserName
-            ? `Nice to meet you, ${f2fUserName}! Thanks for sharing that.`
-            : "Awesome, great to meet you! Thanks for sharing that.";
-        }
-        if (words.length >= 16) return "That was a really clear, detailed answer—nice flow!";
-        if (words.length >= 8) return "Got it, that makes total sense!";
-        return "Good—short and clear!";
-      }
-
-      function showF2FTurn(reactionPrefix = '') {
-        stopAllListening();
-        const item = F2F_SCRIPT[f2fTurn];
-        const spokenLine = reactionPrefix ? `${reactionPrefix} ${item.prompt}` : item.prompt;
-
-        document.getElementById('f2f-turn-pill').textContent = `السؤال ${f2fTurn + 1} / ${F2F_SCRIPT.length} (${item.level})`;
-        document.getElementById('f2f-coach-bubble').textContent = spokenLine;
-        const arEl = document.getElementById('f2f-coach-ar');
-        arEl.textContent = item.ar;
-        arEl.classList.toggle('hidden', !f2fShowAr);
-        document.getElementById('f2f-hint-ar').textContent = item.hintAr;
-
-        const stWrap = document.getElementById('f2f-quick-starters');
-        stWrap.innerHTML = '';
-        item.starters.forEach(s => {
+      function renderF2FIcebreakers() {
+        const wrap = document.getElementById('f2f-topic-chips');
+        if (!wrap) return;
+        wrap.innerHTML = '';
+        FREE_CHAT_ICEBREAKERS.forEach(txt => {
           const b = document.createElement('button');
           b.type = 'button';
           b.className = 'btn btn-soft ltr';
-          b.style.cssText = 'padding: 5px 10px; font-size: 12px;';
-          b.textContent = s;
+          b.style.cssText = 'padding: 5px 11px; font-size: 12px;';
+          b.textContent = txt;
           b.addEventListener('click', () => {
-            const ta = document.getElementById('f2f-user-input');
-            const clean = s.replace(/\.\.\.$/, ' ');
-            ta.value = ta.value ? `${ta.value.trim()} ${clean}` : clean;
-            ta.focus();
+            document.getElementById('f2f-user-input').value = txt;
+            document.getElementById('f2f-user-input').focus();
           });
-          stWrap.appendChild(b);
+          wrap.appendChild(b);
         });
-
-        document.getElementById('f2f-user-input').value = '';
-        document.getElementById('f2f-wave').classList.add('hidden');
-        document.getElementById('f2f-wave').classList.remove('recording');
-        document.getElementById('f2f-mic-label').textContent = 'اضغط واتكلم مع المدرب';
-        document.getElementById('btn-f2f-send').textContent = f2fTurn === F2F_SCRIPT.length - 1 ? 'إنهاء المكالمة وعرض مستوايا 📋' : 'إرسال الرد للمدرب ←';
-
-        appendF2FLog('coach', spokenLine);
-        f2fSpeak(spokenLine);
       }
 
-      function finishF2FAssessment() {
-        f2fActive = false;
-        if (f2fTimerId) { clearInterval(f2fTimerId); f2fTimerId = null; }
+      function updateF2FCoachUI() {
+        const c = F2F_COACHES[f2fCoachIdx];
+        const photoEl = document.getElementById('f2f-bg-photo');
+        if (photoEl) photoEl.src = c.photo;
+        document.getElementById('f2f-coach-name').textContent = c.name;
+        renderF2FCoachGrid();
+        updateGeminiStatusBadge();
+      }
+
+      function updateGeminiStatusBadge() {
+        const key = (state.geminiApiKey || '').trim();
+        const badge = document.getElementById('f2f-ai-status');
+        const toggleBtn = document.getElementById('btn-f2f-ai-toggle');
+        if (key) {
+          if (badge) { badge.className = 'badge badge-emerald'; badge.textContent = '🟢 متصل بـ Gemini AI الحر'; }
+          if (toggleBtn) toggleBtn.textContent = '🟢 Gemini AI شغال';
+        } else {
+          if (badge) { badge.className = 'badge badge-brand'; badge.textContent = 'الوضع الذكي المدمج'; }
+          if (toggleBtn) toggleBtn.textContent = '🧠 Gemini AI الحر';
+        }
+      }
+
+      function renderF2FChatFeed() {
+        const feed = document.getElementById('f2f-chat-feed');
+        const c = F2F_COACHES[f2fCoachIdx];
+        feed.innerHTML = '';
+        f2fMessages.forEach((m) => {
+          const row = document.createElement('div');
+          row.className = `chat-row ${m.role === 'user' ? 'from-user' : 'from-coach'} animate-in`;
+          const safeText = m.text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          if (m.role === 'coach') {
+            row.innerHTML = `
+              <img class="chat-avatar-sm" src="${c.photo}" alt="${c.shortName}" />
+              <div class="chat-bubble ltr">
+                <div>${safeText}</div>
+                <div style="margin-top:6px; display:flex; justify-content:flex-end;">
+                  <button type="button" class="btn btn-soft replay-msg-btn" style="padding:3px 9px; font-size:11.5px;">🔊 اسمع</button>
+                </div>
+              </div>
+            `;
+            row.querySelector('.replay-msg-btn').addEventListener('click', () => f2fSpeak(m.text, true));
+          } else {
+            row.innerHTML = `
+              <div class="chat-bubble ltr">
+                <div>${safeText}</div>
+                ${m.tip ? `<div class="chat-tip-pill" dir="rtl">✨ <strong>أسلوب أطبيع:</strong> ${m.tip}</div>` : ''}
+              </div>
+            `;
+          }
+          feed.appendChild(row);
+        });
+        feed.scrollTop = feed.scrollHeight;
+        const userCount = f2fMessages.filter(m => m.role === 'user').length;
+        document.getElementById('f2f-msg-count-pill').textContent = `${userCount} رسائل`;
+      }
+
+      function initFreshFreeChat(speakGreeting = false) {
+        const c = F2F_COACHES[f2fCoachIdx];
+        f2fMessages = [{ role: 'coach', text: c.greeting }];
+        document.getElementById('f2f-coach-bubble').textContent = c.greeting;
+        document.getElementById('f2f-report-card').classList.add('hidden');
+        renderF2FChatFeed();
+        if (speakGreeting) f2fSpeak(c.greeting, true);
+      }
+
+      // Live Natural-English Grammar & Fluency Coach (runs on every user message!)
+      function detectNaturalEnglishTip(text) {
+        const rules = [
+          { re: /\bi am agree\b/i, tip: 'بنقول <span class="ltr" style="font-weight:700;">"I agree"</span> بدون am.' },
+          { re: /\bwait me\b/i, tip: 'الأصح: <span class="ltr" style="font-weight:700;">"Wait for me"</span> أو <span class="ltr" style="font-weight:700;">"Give me a second"</span>.' },
+          { re: /\bdidn'?t\s+(went|saw|ate|understood|told|made|had|came|spoke)\b/i, tip: 'بعد <span class="ltr">didn\'t</span> الفعل بيرجع للمصدر (مثلاً: <span class="ltr" style="font-weight:700;">didn\'t go / didn\'t understand</span>).' },
+          { re: /\bi\s+working\b/i, tip: 'متنساش <span class="ltr">\'m</span>: قول <span class="ltr" style="font-weight:700;">"I\'m working"</span>.' },
+          { re: /\bmore better\b/i, tip: 'قول <span class="ltr" style="font-weight:700;">"much better"</span> بدل more better.' },
+          { re: /\binformations\b/i, tip: 'كلمة <span class="ltr" style="font-weight:700;">"information"</span> لا تُجمع (بدون s).' },
+          { re: /\b(he|she|it)\s+don'?t\b/i, tip: 'مع he/she/it بنقول <span class="ltr" style="font-weight:700;">"doesn\'t"</span>.' },
+          { re: /\bi have \d+ years old\b/i, tip: 'في العمر بنقول <span class="ltr" style="font-weight:700;">"I am ... years old"</span> مش I have.' },
+          { re: /\bvery much busy\b|\bso much busy\b/i, tip: 'الأطبيع في الكلام: <span class="ltr" style="font-weight:700;">"really busy"</span> أو <span class="ltr" style="font-weight:700;">"I\'ve got a lot on my plate"</span>.' },
+          { re: /\bexplain me\b/i, tip: 'بنقول <span class="ltr" style="font-weight:700;">"explain to me"</span> مش explain me.' },
+          { re: /\bdiscuss about\b/i, tip: 'فعل discuss بيجي من غير about: قول <span class="ltr" style="font-weight:700;">"discuss the project"</span>.' },
+          { re: /\bi want ask\b|\bi need go\b|\bi like play\b/i, tip: 'متنساش <span class="ltr">to</span> بين الفعلين: <span class="ltr" style="font-weight:700;">"I want to ask / I need to go"</span>.' }
+        ];
+        for (const r of rules) {
+          if (r.re.test(text)) return r.tip;
+        }
+        return '';
+      }
+
+      // Smart Built-in Open-Topic Conversational Partner (works offline with ZERO setup!)
+      function generateSmartOpenReply(userText) {
+        const lower = userText.toLowerCase();
+        const words = tokenize(userText);
+        const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+        // Extract name if introduced
+        const nm = userText.match(/(?:my name is|i'm|i am|call me)\s+([a-z]{2,15})/i);
+        if (nm && !/good|fine|well|tired|happy|sad|working|busy|ready|here|stressed|from|just|trying|going/i.test(nm[1])) {
+          f2fUserName = nm[1][0].toUpperCase() + nm[1].slice(1);
+          return `Nice to meet you, ${f2fUserName}! Tell me—what's been keeping you busy lately, or what do you feel like talking about today?`;
+        }
+
+        // Extract a meaningful keyword from user's sentence to echo naturally
+        const stop = new Set(['about','after','again','always','because','before','being','could','doing','every','going','great','happy','having','hello','maybe','really','right','should','since','still','thank','thanks','their','there','these','thing','things','think','today','wants','where','which','while','would','yesterday','trying','people','little','around','something','anything']);
+        const topicWord = words.map(normalizeWord).find(w => w.length >= 4 && !stop.has(w)) || '';
+
+        if (/^(hi|hey|hello|good morning|good evening|what'?s up|how are you)/i.test(lower) && words.length <= 7) {
+          return pick([
+            `Hey${f2fUserName ? ' ' + f2fUserName : ''}! I'm doing great, thanks for asking. What's new in your world today?`,
+            `Hey! Good to hear from you. Tell me anything—how's your week going so far?`,
+            `Hello! Everything's going smoothly here. What's on your mind right now?`
+          ]);
+        }
+        if (/\b(work|job|boss|manager|meeting|office|project|client|salary|career|deadline|team|company)\b/i.test(lower)) {
+          return pick([
+            `Work can get intense for sure! What's the trickiest part of what you're dealing with at work right now?`,
+            `Oh, I totally get how work meetings and deadlines feel. How did you end up handling it?`,
+            `That sounds like a real challenge at work. If you could change one thing about that situation, what would it be?`
+          ]);
+        }
+        if (/\b(football|soccer|match|goal|gym|workout|sport|play|team|alahly|zamalek|madrid|barca|hilal|nassr|fitness)\b/i.test(lower)) {
+          return pick([
+            `Oh nice, I love talking about sports! Who are you rooting for, and how's the season looking?`,
+            `Sports are the best way to unwind! Do you play yourself or mostly love watching matches with friends?`,
+            `That sounds exciting! What was the best moment of it for you?`
+          ]);
+        }
+        if (/\b(travel|trip|flight|hotel|country|city|vacation|beach|saudi|egypt|dubai|london|europe|car|drive)\b/i.test(lower)) {
+          return pick([
+            `Oh, I love travel stories! What's the thing you're most excited to see or try there?`,
+            `A change of scenery always feels amazing. Are you going solo, with family, or with friends?`,
+            `That sounds like an awesome trip! What's your favorite place you've ever visited so far?`
+          ]);
+        }
+        if (/\b(movie|film|series|show|netflix|music|song|game|gaming|book|read|youtube)\b/i.test(lower)) {
+          return pick([
+            `Ooh, tell me more! Without spoiling the ending, what made it so good?`,
+            `Nice choice! I'm always looking for something good to watch or listen to—would you recommend it?`,
+            `That sounds super entertaining. What kind of genre are you usually into?`
+          ]);
+        }
+        if (/\b(food|eat|dinner|lunch|coffee|tea|restaurant|cook|pizza|burger|hungry)\b/i.test(lower)) {
+          return pick([
+            `Now you're making me hungry! What's your all-time favorite meal when you want to treat yourself?`,
+            `Nothing beats good food and a solid cup of coffee! Do you like cooking at home or trying new spots?`
+          ]);
+        }
+        if (/\b(stress|stressed|tired|exhausted|sad|anxious|worried|hard|difficult|problem|frustrat|burnout|overwhelmed)\b/i.test(lower)) {
+          return pick([
+            `I hear you—it's completely normal to feel that way when a lot is going on. What's weighing on you the most right now?`,
+            `Sorry you're dealing with that! Sometimes just talking it out helps. What usually helps you recharge after a tough day?`,
+            `That sounds really draining. Take a breath—tell me what happened, I'm listening.`
+          ]);
+        }
+        if (/\b(happy|excited|awesome|amazing|love|proud|won|success|great news|good news)\b/i.test(lower)) {
+          return pick([
+            `That's awesome news! I'm genuinely happy to hear that—tell me the whole story!`,
+            `Love that energy! What was the highlight of it for you?`
+          ]);
+        }
+        if (/\b(english|learn|speak|speaking|fluent|accent|grammar|level|practice|improve|pronunciation)\b/i.test(lower)) {
+          return pick([
+            `You're already doing the exact right thing by just talking freely! Notice how you didn't freeze—what's one situation where you really want to sound effortless?`,
+            `Honestly, speaking fluently is all about reps and comfort, not perfection. Tell me—what topic do you feel easiest talking about in English?`
+          ]);
+        }
+        if (/\b(code|coding|programming|app|website|ai|tech|software|design|startup|business|money)\b/i.test(lower)) {
+          return pick([
+            `Tech and building things is such a cool space right now! What are you building or exploring at the moment?`,
+            `That's super interesting. What got you into that in the first place, and where do you want to take it next?`
+          ]);
+        }
+        if (/\?$/.test(userText.trim()) || /^(what|why|how|who|when|where|do you|can you|have you|tell me)/i.test(lower)) {
+          return pick([
+            `Good question! Honestly, I'd say it really depends on the situation—what's your own take on it?`,
+            `Interesting you ask that! From my perspective, keeping things simple and practical works best. How do you see it?`,
+            `Hmm, I love that question. Before I jump in, what made you think about ${topicWord ? '"' + topicWord + '"' : 'that'} today?`
+          ]);
+        }
+        if (/\b(yesterday|last week|earlier|today i|happened|told me|went to|saw a)\b/i.test(lower)) {
+          return pick([
+            `Whoa, really? And how did you react when that happened?`,
+            `No way! Tell me what happened right after that—I want to hear the rest of the story.`,
+            `That's quite a story! Looking back on it now, would you do anything differently?`
+          ]);
+        }
+        if (topicWord) {
+          return pick([
+            `Interesting that you mentioned ${topicWord}! Tell me a bit more—why does that stand out to you right now?`,
+            `Gotcha! I'd love to hear more about ${topicWord}. How has that been going for you lately?`,
+            `That makes total sense. What's the next thing you're planning around ${topicWord}?`
+          ]);
+        }
+        return pick([
+          `I hear you! Tell me a little more about that—I'm curious to hear the full picture.`,
+          `Makes total sense. What happened next, or how do you feel about it now?`,
+          `Interesting! Give me an example from your own experience so I get the full vibe.`
+        ]);
+      }
+
+      // Real Gemini AI Call (when user saves their free Gemini API key)
+      async function fetchGeminiOpenReply(userText) {
+        const apiKey = (state.geminiApiKey || '').trim();
+        if (!apiKey) return null;
+        const c = F2F_COACHES[f2fCoachIdx];
+        const historyText = f2fMessages.slice(-10).map(m => `${m.role === 'user' ? 'User' : c.shortName}: ${m.text}`).join('\n');
+        const prompt = `You are ${c.shortName}, a warm, real human English speaking partner on a live video call.
+The user wants an open-ended, natural conversation on ANY topic they bring up.
+Rules:
+1. Reply naturally like a real human friend (2 to 3 concise spoken English sentences max, warm, reactive to their exact story/question, ending with a natural follow-up question).
+2. Never sound like a robotic assistant or list bullet points.
+3. If the user's last message has a clear grammar or phrasing mistake, ALSO include a short Arabic coaching tip on a new line starting with "TIP_AR: " (e.g. TIP_AR: الأطبيع تقول "I agree with you" بدل I am agree). If their English is fine, omit TIP_AR.
+
+Conversation so far:
+${historyText}
+User: ${userText}
+${c.shortName}:`;
+
+        const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+        for (const model of models) {
+          try {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ role: 'user', parts: [{ text: prompt }] }],
+                generationConfig: { temperature: 0.85, maxOutputTokens: 220 }
+              })
+            });
+            if (!res.ok) continue;
+            const data = await res.json();
+            const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+            if (raw) {
+              const tipMatch = raw.match(/TIP_AR:\s*(.+)$/m);
+              const cleanReply = raw.replace(/TIP_AR:[\s\S]*$/m, '').trim();
+              return { reply: cleanReply || raw, tip: tipMatch ? tipMatch[1].trim() : '' };
+            }
+          } catch (e) {}
+        }
+        return null;
+      }
+
+      async function sendF2FMessage() {
+        if (f2fBusy) return;
         stopAllListening();
-        document.getElementById('f2f-reply-area').classList.add('hidden');
-        document.getElementById('btn-f2f-start').classList.remove('hidden');
-        document.getElementById('btn-f2f-end').classList.add('hidden');
-        document.getElementById('f2f-status-text').textContent = 'انتهت مكالمة التقييم ✅';
+        const input = document.getElementById('f2f-user-input');
+        const text = input.value.trim();
+        if (!text) { showToast('اكتب أو اتكلم بأي حاجة في بالك الأول'); return; }
 
-        const totalWords = f2fUserTurns.reduce((s, t) => s + t.words, 0);
-        const avgWords = f2fUserTurns.length ? Math.round(totalWords / f2fUserTurns.length) : 0;
-        const uniqueWords = new Set(f2fUserTurns.flatMap(t => tokenize(t.text).map(normalizeWord).filter(w => w.length > 2))).size;
-        const connectorHits = f2fUserTurns.reduce((s, t) => s + ((t.text.match(/\b(because|however|though|actually|honestly|instead|usually|recently|could|would|should|prioritize|clarify|sorry|thanks|for example)\b/gi) || []).length), 0);
-        const kwHits = f2fUserTurns.reduce((s, t) => s + t.kwHits, 0);
+        startF2FTimerIfNeeded();
+        input.value = '';
+        f2fBusy = true;
 
-        const depthScore = Math.min(100, Math.round((avgWords / 16) * 100));
-        const vocabScore = Math.min(100, Math.round((uniqueWords / 42) * 100));
-        const flowScore = Math.min(100, Math.round(Math.min(1, connectorHits / 6) * 55 + Math.min(1, kwHits / 10) * 45));
-        const finalScore = Math.min(100, Math.max(20, Math.round(depthScore * 0.4 + vocabScore * 0.3 + flowScore * 0.3)));
+        const localTip = detectNaturalEnglishTip(text);
+        const userMsg = { role: 'user', text, tip: localTip };
+        f2fMessages.push(userMsg);
+        renderF2FChatFeed();
+        SFX.tick();
 
-        let cefr = 'A1', targetLvl = 1, title = 'المستوى الفعلي: A1 · تأسيس سهل بدون خوف', summary = '', strengths = '', focus = '';
-        if (finalScore >= 86) {
+        const sendBtn = document.getElementById('btn-f2f-send');
+        sendBtn.disabled = true;
+        sendBtn.textContent = '...';
+        document.getElementById('f2f-status-text').textContent = 'بيفكر ويرد عليك...';
+
+        let replyText = '';
+        const aiRes = await fetchGeminiOpenReply(text);
+        if (aiRes) {
+          replyText = aiRes.reply;
+          if (aiRes.tip && !userMsg.tip) {
+            userMsg.tip = aiRes.tip;
+          }
+        } else {
+          if (state.geminiApiKey) showToast('تعذر الاتصال بـ Gemini الآن — تم الرد بالمحرك المدمج');
+          await new Promise(r => setTimeout(r, 420));
+          replyText = generateSmartOpenReply(text);
+        }
+
+        f2fMessages.push({ role: 'coach', text: replyText });
+        document.getElementById('f2f-coach-bubble').textContent = replyText;
+        renderF2FChatFeed();
+        addProgress(8, false);
+        f2fSpeak(replyText);
+
+        f2fBusy = false;
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'إرسال ←';
+      }
+
+      function analyzeF2FFreeChatLevel() {
+        const userMsgs = f2fMessages.filter(m => m.role === 'user');
+        if (userMsgs.length < 2) {
+          showToast('دردش على الأقل رسالتين أو 3 الأول عشان أقدر أحدد مستواك بدقة!');
+          return;
+        }
+        const totalWords = userMsgs.reduce((s, m) => s + tokenize(m.text).length, 0);
+        const avgWords = Math.round(totalWords / userMsgs.length);
+        const uniqueWords = new Set(userMsgs.flatMap(m => tokenize(m.text).map(normalizeWord).filter(w => w.length > 2))).size;
+        const tipCount = userMsgs.filter(m => m.tip).length;
+        const connectors = userMsgs.reduce((s, m) => s + ((m.text.match(/\b(because|however|though|actually|honestly|instead|usually|recently|could|would|should|probably|especially|meanwhile|although)\b/gi) || []).length), 0);
+
+        const depthScore = Math.min(100, Math.round((avgWords / 15) * 100));
+        const vocabScore = Math.min(100, Math.round((uniqueWords / Math.max(18, userMsgs.length * 9)) * 100));
+        const accuracyScore = Math.max(40, 100 - tipCount * 15);
+        const flowScore = Math.min(100, 45 + connectors * 14);
+        const finalScore = Math.min(100, Math.max(22, Math.round(depthScore * 0.35 + vocabScore * 0.25 + accuracyScore * 0.2 + flowScore * 0.2)));
+
+        let cefr = 'A1', targetLvl = 1, title = '', summary = '', strengths = '', focus = '';
+        if (finalScore >= 85) {
           cefr = 'C1'; targetLvl = 7;
-          title = '👑 مستواك الحقيقي في الكلام: C1 (متقدم في الاجتماعات)';
-          summary = 'إنت بتتكلم بسلاسة وثقة عالية ومفرداتك غنية جداً — مستواك أقوى بكتير مما كنت فاكر!';
-          strengths = 'بناء جمل متصلة طويلة + تنوع مفردات ممتاز + قدرة على الرد التلقائي.';
-          focus = 'الخطوة الجاية: تحديات الضغط التنفيذي C2 ووضع المكالمة بدون نص.';
-        } else if (finalScore >= 70) {
+          title = '👑 مستواك من الشات الحر: C1 (طلاقة متقدمة)';
+          summary = 'بتعبر عن أفكارك بحرية وتلقائية عالية ومفرداتك غنية جداً!';
+          strengths = 'جمل متصلة وطويلة + دقة عالية + استخدام طبيعي للروابط.';
+          focus = 'الخطوة الجاية: فعّل وضع الصعوبة التنفيذية C2 وتدرّب على التحدث السريع تحت الضغط.';
+        } else if (finalScore >= 68) {
           cefr = 'B2'; targetLvl = 6;
-          title = '🔥 مستواك الحقيقي في الكلام: B2 (فوق المتوسط)';
-          summary = 'بتوصل أفكارك بوضوح كويس جداً! محتاج بس تقوّي سرعة الرد عند الأسئلة المفاجئة وربط الكلام.';
-          strengths = 'فهم ممتاز للمحادثة + جمل واضحة ومباشرة في المواقف العملية.';
-          focus = 'الخطوة الجاية: امتحان المفاجآت التفاعلي + اجتماعات الاختلاف المهني.';
+          title = '🔥 مستواك من الشات الحر: B2 (فوق المتوسط)';
+          summary = 'مستواك قوي وبتعرف تفتح حوار وتوصّل فكرتك بوضوح! شوية ثبات وسرعة وهتوصل لـ C1.';
+          strengths = 'تواصل طبيعي وواضح بدون تعقيد + مفردات عملية كويسة.';
+          focus = 'الخطوة الجاية: جرّب امتحان المفاجآت التفاعلي وركز على ربط الكلام (Shadowing).';
         } else if (finalScore >= 52) {
           cefr = 'B1'; targetLvl = 4;
-          title = '🌟 مستواك الحقيقي في الكلام: B1 (متوسط عملي)';
-          summary = 'عندك أساس كويس جداً وبتفهم السؤال صح، لكن الجمل لسه قصيرة شوية — ده سهل جداً يتطور في أيام.';
-          strengths = 'فهم صحيح للسؤال + قدرة على الرد المباشر بدون أخطاء توقف المعنى.';
-          focus = 'الخطوة الجاية: سباق 60 ثانية + بدائل الاجتماعات الجاهزة لتطويل نفسك في الكلام.';
+          title = '🌟 مستواك من الشات الحر: B1 (متوسط عملي)';
+          summary = 'فهمك وتفاعلك ممتازين — كل اللي محتاجه تطوّل جملك شوية وتستخدم كلمات ربط أكتر.';
+          strengths = 'جرأة في الكلام المفتوح وتوصيل الفكرة الأساسية بوضوح.';
+          focus = 'الخطوة الجاية: سباق 60 ثانية + بدائل الاجتماعات الجاهزة.';
         } else if (finalScore >= 36) {
           cefr = 'A2'; targetLvl = 2;
-          title = '🌱 مستواك الحقيقي في الكلام: A2 (أساسي ومبشّر جداً)';
-          summary = 'بداية جميلة جداً! ظبطتلك التطبيق على الصوت الأبطأ (0.85x) والترجمة الظاهرة عشان تتدرب براحة وتكسر الخوف.';
-          strengths = 'جرأة إنك دخلت المكالمة ورديت — دي أصعب خطوة وعديتها بالفعل!';
-          focus = 'الخطوة الجاية: مكالمات A1–A2 السهلة + امتحان التأسيس السهل + التظليل البطيء.';
-          state.difficultyMode = 'beginner';
-          state.voiceRate = 0.85;
+          title = '🌱 مستواك من الشات الحر: A2 (أساسي ومبشّر)';
+          summary = 'بداية جميلة جداً! ظبطتلك الصوت الأبطأ (0.85x) عشان تتدرب براحتك وتبني جمل أطول كل يوم.';
+          strengths = 'دخلت الشات واتكلمت في موضوع حقيقي — ودي أهم خطوة للانطلاق!';
+          focus = 'الخطوة الجاية: كمل دردشة 5 دقايق يومياً هنا + امتحان التأسيس السهل (A1–A2).';
+          state.difficultyMode = 'beginner'; state.voiceRate = 0.85;
         } else {
           cefr = 'A1'; targetLvl = 1;
-          title = '🌱 مستواك الحقيقي في الكلام: A1 (بداية تأسيس مريحة)';
-          summary = 'ممتاز إنك عرفت نقطة البداية الصح بدون تخمين! ظبطتلك الصوت البطيء (0.8x) وجمل قصيرة جداً عشان تبني ثقة سريعة.';
-          strengths = 'تجاوبك مع الأسئلة خطوة بخطوة — ومع 10 دقائق يومياً هتتنقل لـ A2 بسرعة.';
-          focus = 'الخطوة الجاية: ابدأ بمكالمة A1 السهلة وكرر جمل التظليل البسيطة.';
-          state.difficultyMode = 'beginner';
-          state.voiceRate = 0.80;
+          title = '🌱 مستواك من الشات الحر: A1 (تأسيس سهل ومريح)';
+          summary = 'بداية صحية جداً! ظبطتلك الصوت البطيء (0.8x) عشان كل كلمة تبقى واضحة وتبني ثقة سريعة.';
+          strengths = 'بتجاوب وتشارك في المحادثة — ومع التعود جملك هتطول تلقائياً.';
+          focus = 'الخطوة الجاية: اتدرب على الجمل القصيرة في التظليل السهل ومكالمة A1.';
+          state.difficultyMode = 'beginner'; state.voiceRate = 0.80;
         }
 
         state.manualUnlockedLevel = Math.max(state.manualUnlockedLevel || 1, targetLvl);
@@ -4182,20 +4616,16 @@
         state.bestScores = state.bestScores || {};
         state.bestScores.oral = Math.max(state.bestScores.oral || 0, finalScore);
         state.examHistory = state.examHistory || [];
-        state.examHistory.unshift({ examId: 'f2f', title: 'تقييم Face-to-Face مباشر', score: finalScore, level: `${cefr} · ${finalScore}%`, date: todayKey });
-        addProgress(50, true);
+        state.examHistory.unshift({ examId: 'f2f', title: 'تقييم من الشات الحر Face-to-Face', score: finalScore, level: `${cefr} · ${finalScore}%`, date: todayKey });
+        addProgress(45, true);
         launchConfetti();
-
-        const closingSpeech = `Great job${f2fUserName ? ', ' + f2fUserName : ''}! Based on our conversation, your spoken level is ${cefr}. Let's check your full report below!`;
-        document.getElementById('f2f-coach-bubble').textContent = closingSpeech;
-        f2fSpeak(closingSpeech);
 
         document.getElementById('f2f-report-level').textContent = title;
         document.getElementById('f2f-report-summary').textContent = summary;
         document.getElementById('f2f-report-score').textContent = `${finalScore}/100`;
         document.getElementById('f2f-report-metrics').innerHTML = `
-          <div class="soft-box" style="padding: 12px; text-align: center;"><strong style="font-size: 20px; color: var(--brand);">${avgWords}</strong><div style="font-size: 12px; color: var(--text-muted);">متوسط كلمات الرد</div></div>
-          <div class="soft-box" style="padding: 12px; text-align: center;"><strong style="font-size: 20px; color: var(--emerald-dark);">${uniqueWords}</strong><div style="font-size: 12px; color: var(--text-muted);">مفردات متنوعة استخدمتها</div></div>
+          <div class="soft-box" style="padding: 12px; text-align: center;"><strong style="font-size: 20px; color: var(--brand);">${avgWords}</strong><div style="font-size: 12px; color: var(--text-muted);">متوسط كلمات رسالتك</div></div>
+          <div class="soft-box" style="padding: 12px; text-align: center;"><strong style="font-size: 20px; color: var(--emerald-dark);">${uniqueWords}</strong><div style="font-size: 12px; color: var(--text-muted);">كلمات متنوعة</div></div>
           <div class="soft-box" style="padding: 12px; text-align: center;"><strong style="font-size: 20px; color: var(--gold-dark);">${cefr}</strong><div style="font-size: 12px; color: var(--text-muted);">مستواك الفعلي</div></div>
         `;
         document.getElementById('f2f-report-advice').innerHTML = `
@@ -4203,14 +4633,41 @@
           <div><strong style="color: var(--brand);">🎯 خطة تقويتك الجاية:</strong> <span style="font-size: 13px;">${focus}</span></div>
         `;
         document.getElementById('f2f-report-card').classList.remove('hidden');
+        document.getElementById('f2f-report-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         renderExamHub();
-        showToast(`🎥 تم تحديد مستواك Face-to-Face: ${cefr} (+50 XP)`);
+        showToast(`📊 مستواك من الشات الحر: ${cefr} (${finalScore}/100)`);
       }
 
-      document.getElementById('btn-f2f-switch-coach').addEventListener('click', () => {
-        f2fCoachIdx = (f2fCoachIdx + 1) % F2F_COACHES.length;
-        updateF2FCoachUI();
-        selectVoicePersona(F2F_COACHES[f2fCoachIdx].persona);
+      document.getElementById('btn-f2f-open-voices').addEventListener('click', () => {
+        const vp = document.getElementById('voice-settings-panel');
+        vp.classList.remove('hidden');
+        vp.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        renderVoiceAuditionGrid();
+      });
+
+      document.getElementById('btn-f2f-ai-toggle').addEventListener('click', () => {
+        const panel = document.getElementById('f2f-ai-panel');
+        panel.classList.toggle('hidden');
+        document.getElementById('f2f-gemini-key').value = state.geminiApiKey || '';
+      });
+
+      document.getElementById('btn-f2f-save-key').addEventListener('click', () => {
+        const k = document.getElementById('f2f-gemini-key').value.trim();
+        if (!k) { showToast('الزق مفتاح Gemini API الأول'); return; }
+        state.geminiApiKey = k;
+        saveState();
+        updateGeminiStatusBadge();
+        document.getElementById('f2f-ai-panel').classList.add('hidden');
+        SFX.success();
+        showToast('🧠 تم تفعيل Gemini AI الحر! اتكلم في أي موضوع في الدنيا دلوقتي');
+      });
+
+      document.getElementById('btn-f2f-clear-key').addEventListener('click', () => {
+        state.geminiApiKey = '';
+        document.getElementById('f2f-gemini-key').value = '';
+        saveState();
+        updateGeminiStatusBadge();
+        showToast('تم الرجوع للوضع الذكي المدمج');
       });
 
       document.getElementById('btn-f2f-camera').addEventListener('click', async function () {
@@ -4226,7 +4683,7 @@
           return;
         }
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showToast('الكاميرا غير متاحة في هذه النافذة — افتح الرابط في Safari أو Chrome');
+          showToast('افتح الرابط في Safari أو Chrome لتشغيل الكاميرا');
           return;
         }
         try {
@@ -4235,90 +4692,54 @@
           videoEl.classList.remove('hidden');
           placeholder.classList.add('hidden');
           this.textContent = '📷 اقفل كاميرتي';
-          showToast('📷 كاميرتك شغالة محلياً على جهازك فقط (لا يتم رفع أي فيديو)');
+          showToast('📷 كاميرتك شغالة محلياً على جهازك فقط');
         } catch (err) {
-          showToast('تعذر فتح الكاميرا — يمكنك إكمال المكالمة بالصوت فقط بكل سهولة');
+          showToast('تعذر فتح الكاميرا — كمل بالصوت والشات بكل سهولة');
         }
       });
 
-      document.getElementById('btn-f2f-start').addEventListener('click', () => {
-        f2fActive = true;
-        f2fTurn = 0;
+      document.getElementById('btn-f2f-replay').addEventListener('click', () => {
+        const lastCoach = [...f2fMessages].reverse().find(m => m.role === 'coach');
+        if (lastCoach) f2fSpeak(lastCoach.text, true);
+      });
+      document.getElementById('btn-f2f-clear-chat').addEventListener('click', () => {
         f2fSeconds = 0;
-        f2fUserTurns = [];
-        f2fUserName = '';
-        document.getElementById('f2f-chat-log').innerHTML = '';
-        document.getElementById('f2f-report-card').classList.add('hidden');
-        document.getElementById('f2f-reply-area').classList.remove('hidden');
-        document.getElementById('btn-f2f-start').classList.add('hidden');
-        document.getElementById('btn-f2f-replay').classList.remove('hidden');
-        document.getElementById('btn-f2f-toggle-ar').classList.remove('hidden');
-        document.getElementById('btn-f2f-end').classList.remove('hidden');
-        if (f2fTimerId) clearInterval(f2fTimerId);
-        f2fTimerId = setInterval(() => {
-          f2fSeconds++;
-          document.getElementById('f2f-call-timer').textContent = fmtTimer(f2fSeconds);
-        }, 1000);
-        showF2FTurn('');
+        document.getElementById('f2f-call-timer').textContent = '00:00';
+        initFreshFreeChat(true);
       });
-
-      document.getElementById('btn-f2f-replay').addEventListener('click', () => f2fLastSpokenLine && f2fSpeak(f2fLastSpokenLine));
-      document.getElementById('btn-f2f-toggle-ar').addEventListener('click', () => {
-        f2fShowAr = !f2fShowAr;
-        document.getElementById('f2f-coach-ar').classList.toggle('hidden', !f2fShowAr);
-      });
-      document.getElementById('btn-f2f-end').addEventListener('click', () => {
-        if (f2fUserTurns.length >= 2) finishF2FAssessment();
-        else {
-          f2fActive = false;
-          if (f2fTimerId) clearInterval(f2fTimerId);
-          stopAllListening();
-          if (hasTTS) window.speechSynthesis.cancel();
-          document.getElementById('f2f-reply-area').classList.add('hidden');
-          document.getElementById('btn-f2f-start').classList.remove('hidden');
-          document.getElementById('btn-f2f-end').classList.add('hidden');
-          document.getElementById('f2f-status-text').textContent = 'تم إنهاء المكالمة';
+      document.getElementById('btn-f2f-analyze').addEventListener('click', analyzeF2FFreeChatLevel);
+      document.getElementById('btn-f2f-send').addEventListener('click', sendF2FMessage);
+      document.getElementById('f2f-user-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendF2FMessage();
         }
       });
-
       document.getElementById('btn-f2f-mic').addEventListener('click', () => {
         const wave = document.getElementById('f2f-wave');
         const label = document.getElementById('f2f-mic-label');
         const input = document.getElementById('f2f-user-input');
         if (activeMode === 'f2f') {
-          stopAllListening(); wave.classList.add('hidden'); wave.classList.remove('recording'); label.textContent = 'اضغط واتكلم مع المدرب'; return;
+          stopAllListening(); wave.classList.add('hidden'); wave.classList.remove('recording'); label.textContent = 'اضغط واتكلم بصوتك'; return;
         }
+        startF2FTimerIfNeeded();
         const prefix = input.value.trim();
         const ok = startListening({
           mode: 'f2f', continuous: true,
           onInterim: (f, i) => { input.value = [prefix, f, i].filter(Boolean).join(' ').replace(/\s+/g, ' '); },
-          onStop: () => { wave.classList.add('hidden'); wave.classList.remove('recording'); label.textContent = 'اضغط واتكلم مع المدرب'; }
+          onStop: () => { wave.classList.add('hidden'); wave.classList.remove('recording'); label.textContent = 'اضغط واتكلم بصوتك'; }
         });
         if (ok) { wave.classList.remove('hidden'); wave.classList.add('recording'); label.textContent = 'إيقاف المايك'; }
       });
-
-      document.getElementById('btn-f2f-send').addEventListener('click', () => {
-        stopAllListening();
-        const ans = document.getElementById('f2f-user-input').value.trim();
-        if (!ans) { showToast('اتكلم في المايك أو اكتب ردك للمدرب الأول'); return; }
-        const item = F2F_SCRIPT[f2fTurn];
-        const lower = ans.toLowerCase();
-        const kwHits = item.keywords.filter(k => lower.includes(k)).length;
-        f2fUserTurns.push({ text: ans, words: tokenize(ans).length, kwHits });
-        appendF2FLog('you', ans);
-        SFX.success();
-
-        const reaction = buildNaturalCoachReaction(f2fTurn, ans);
-        if (f2fTurn < F2F_SCRIPT.length - 1) {
-          f2fTurn++;
-          showF2FTurn(reaction);
-        } else {
-          finishF2FAssessment();
-        }
+      document.getElementById('btn-f2f-restart').addEventListener('click', () => {
+        document.getElementById('f2f-report-card').classList.add('hidden');
+        document.getElementById('f2f-user-input').focus();
       });
-
-      document.getElementById('btn-f2f-restart').addEventListener('click', () => document.getElementById('btn-f2f-start').click());
       document.getElementById('btn-f2f-go-plan').addEventListener('click', () => switchTab('levels'));
+
+      // Initialize Free Chat & Icebreakers right away
+      renderF2FIcebreakers();
+      initFreshFreeChat(false);
 
       // =========================================================================
       // ENGINE B: DYNAMIC INTERACTIVE SURPRISE EXAM (5 VARIED MECHANICS!)
