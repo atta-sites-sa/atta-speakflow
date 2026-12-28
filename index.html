@@ -1168,10 +1168,10 @@
             </div>
             <div class="stack-sm" style="gap: 5px; padding-top: 4px; border-top: 1px dashed var(--border);">
               <span style="font-size: 12px; font-weight: 700; color: var(--text-muted);">
-                2️⃣ أو لو عندك مفتاح <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color: var(--brand); text-decoration: underline;">Google AI Studio</a> (اختياري):
+                2️⃣ أو الصق مفتاح <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color: var(--brand); text-decoration: underline;">Google Gemini</a> أو <a href="https://console.groq.com/keys" target="_blank" rel="noopener" style="color: var(--brand); text-decoration: underline;">Groq المجاني فائق السرعة</a>:
               </span>
               <div class="flex-row" style="gap: 8px;">
-                <input id="f2f-gemini-key" type="password" dir="ltr" class="field ltr" placeholder="AIzaSy... (اختياري)" style="flex: 1; min-width: 180px; padding: 7px 11px; font-size: 12.5px;" />
+                <input id="f2f-gemini-key" type="password" dir="ltr" class="field ltr" placeholder="AIzaSy... أو gsk_... (مجاني)" style="flex: 1; min-width: 180px; padding: 7px 11px; font-size: 12.5px;" />
                 <button id="btn-f2f-save-key" type="button" class="btn btn-emerald" style="padding: 7px 13px; font-size: 12px;">حفظ المفتاح ✓</button>
                 <button id="btn-f2f-clear-key" type="button" class="btn btn-soft" style="padding: 7px 10px; font-size: 12px;">مسح</button>
               </div>
@@ -1190,11 +1190,12 @@
 
             <!-- Top Live Call Bar -->
             <div class="flex-between" style="width: 100%; z-index: 3;">
-              <div class="flex-row" style="gap: 8px;">
+              <div class="flex-row" style="gap: 6px;">
                 <span class="hero-pill" style="background: rgba(16, 185, 129, 0.28); border-color: rgba(52, 211, 153, 0.6);">
                   <span id="f2f-status-dot" style="width: 8px; height: 8px; border-radius: 999px; background: #34D399; display: inline-block;"></span>
                   <span id="f2f-status-text">متصل ومستمر معاك · اضغط ابدأ المكالمة</span>
                 </span>
+                <span id="f2f-brain-pill" class="hero-pill" style="background: rgba(245, 158, 11, 0.28); border-color: rgba(251, 191, 36, 0.65);">⚠️ أوفلاين</span>
                 <span id="f2f-msg-count-pill" class="hero-pill">0 رسائل</span>
               </div>
               <span id="f2f-call-timer" class="hero-pill ltr-center" style="font-variant-numeric: tabular-nums;">00:00</span>
@@ -4557,6 +4558,53 @@
         return Boolean((state.geminiApiKey || '').trim()) || isPuterSignedIn();
       }
 
+      // Screen Wake Lock (prevents iPhone/Android screen from sleeping mid-call!)
+      let f2fWakeLock = null;
+      async function acquireCallWakeLock() {
+        try {
+          if ('wakeLock' in navigator && navigator.wakeLock && !f2fWakeLock) {
+            f2fWakeLock = await navigator.wakeLock.request('screen');
+            f2fWakeLock.addEventListener('release', () => { f2fWakeLock = null; });
+          }
+        } catch (e) {}
+      }
+      function releaseCallWakeLock() {
+        try {
+          if (f2fWakeLock) { f2fWakeLock.release(); f2fWakeLock = null; }
+        } catch (e) {}
+      }
+
+      // Restore conversation seamlessly if screen slept or user switched apps & returned
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          if (f2fCallActive) {
+            acquireCallWakeLock();
+            if (hasTTS && window.speechSynthesis.paused) {
+              try { window.speechSynthesis.resume(); } catch (e) {}
+            }
+            if (!f2fBusy && activeMode !== 'f2f-live') {
+              document.getElementById('f2f-status-text').textContent = '🟢 رجعنا لنفس المكالمة — كمل كلامك عادي';
+              const talkBtn = document.getElementById('btn-f2f-call-talk');
+              if (talkBtn) talkBtn.textContent = '🎙️ اضغط وكمل كلامك';
+            }
+          }
+        } else {
+          persistF2FMemory();
+        }
+      });
+
+      // Recover from sessionStorage backup if localStorage was cleared/unavailable
+      if (!f2fMessages.length) {
+        try {
+          const bak = JSON.parse(sessionStorage.getItem('atta_speakflow_chat_backup') || 'null');
+          if (bak && Array.isArray(bak.history) && bak.history.length) {
+            f2fMessages = bak.history.slice(-80);
+            if (bak.userName) f2fUserName = bak.userName;
+            if (bak.aiLevel) f2fAiLevel = bak.aiLevel;
+          }
+        } catch (e) {}
+      }
+
       function persistF2FMemory() {
         state.f2fCoachIdx = f2fCoachIdx;
         state.f2fSeconds = f2fSeconds;
@@ -4565,6 +4613,13 @@
         state.f2fHistory = f2fMessages.slice(-80);
         if (f2fAiLevel) state.f2fAiLevel = f2fAiLevel;
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        try {
+          sessionStorage.setItem('atta_speakflow_chat_backup', JSON.stringify({
+            history: f2fMessages.slice(-80),
+            userName: f2fUserName,
+            aiLevel: f2fAiLevel
+          }));
+        } catch (e) {}
       }
 
       function startF2FTimerIfNeeded() {
@@ -4854,6 +4909,7 @@
       function startLiveAssistantCall() {
         unlockTTSForIOS();
         unlockNeuralAudioForIOS();
+        acquireCallWakeLock();
         f2fCallActive = true;
         f2fNoSpeechCount = 0;
         startF2FTimerIfNeeded();
@@ -4868,28 +4924,35 @@
         }
         if (talkBtn) {
           talkBtn.classList.remove('hidden');
-          talkBtn.textContent = '✋ اسكته وأتكلم';
+          talkBtn.textContent = '🎙️ اضغط وكمل كلامك';
         }
 
         const c = F2F_COACHES[f2fCoachIdx];
-        const hasHistory = f2fMessages.some(m => m.role === 'user');
-        const lastTopic = f2fMemoryTopics[f2fMemoryTopics.length - 1];
-        const opener = hasHistory
-          ? `Welcome back${f2fUserName ? ' ' + f2fUserName : ''}! Great to continue our chat${lastTopic ? '—last time you mentioned ' + lastTopic : ''}. What's new with you right now?`
-          : c.greeting;
+        const hasUserHistory = f2fMessages.some(m => m.role === 'user');
+        SFX.success();
 
+        if (!hasAnyRealAI()) {
+          showToast('⚠️ اضغط «🧠 تفعيل AI الحقيقي مجاناً» فوق عشان تبقى محادثة حقيقية مش ردود جاهزة');
+        }
+
+        // NEVER reset or repeat "Hello there!" if we already have an active conversation!
+        if (hasUserHistory) {
+          const lastCoach = [...f2fMessages].reverse().find(m => m.role === 'coach');
+          if (lastCoach) document.getElementById('f2f-coach-bubble').textContent = lastCoach.text;
+          document.getElementById('f2f-status-text').textContent = '🟢 مكملين من نفس النقطة — اتكلم الآن...';
+          openLiveCallMic();
+          return;
+        }
+
+        // Brand-new first conversation only
+        const opener = c.greeting;
         document.getElementById('f2f-coach-bubble').textContent = opener;
-        if (!f2fMessages.length || f2fMessages[f2fMessages.length - 1].text !== opener) {
+        if (!f2fMessages.length) {
           f2fMessages.push({ role: 'coach', text: opener });
           persistF2FMemory();
           renderF2FChatFeed();
         }
-        SFX.success();
-        if (!hasAnyRealAI()) {
-          showToast('💡 لنقاش حقيقي 100% اضغط «🧠 تفعيل AI الحقيقي مجاناً» فوق (ضغطة واحدة بدون مفتاح)');
-        } else {
-          showToast('📞 المكالمة الحية بدأت بالذكاء الاصطناعي الحقيقي — اسمعه وبعدين اتكلم مباشرة!');
-        }
+        if (talkBtn) talkBtn.textContent = '✋ اسكته وأتكلم';
         f2fSpeak(opener, true, () => {
           if (f2fCallActive && !f2fBusy) {
             f2fAutoListenTimer = setTimeout(openLiveCallMic, 280);
@@ -4900,6 +4963,7 @@
       function endLiveAssistantCall(showReport = false) {
         if (!f2fCallActive && !showReport) return;
         f2fCallActive = false;
+        releaseCallWakeLock();
         if (f2fAutoListenTimer) { clearTimeout(f2fAutoListenTimer); f2fAutoListenTimer = null; }
         if (f2fMicWatchdog) { clearTimeout(f2fMicWatchdog); f2fMicWatchdog = null; }
         stopAllListening(false);
@@ -4952,13 +5016,16 @@
             updateF2FCoachUI();
             selectVoicePersona(c.persona, true);
             showToast(`🎥 مساعدك الصوتي الآن: ${c.shortName} (بنفس سجل المحادثة المستمر)`);
-            const switchLine = f2fMessages.some(m => m.role === 'user')
-              ? `Hey${f2fUserName ? ' ' + f2fUserName : ''}! It's ${c.shortName} here—I'm caught up on our chat. Go ahead, what's next?`
-              : c.greeting;
-            document.getElementById('f2f-coach-bubble').textContent = switchLine;
-            f2fSpeak(switchLine, true, () => {
-              if (f2fCallActive && !f2fBusy) f2fAutoListenTimer = setTimeout(openLiveCallMic, 280);
-            });
+            const hasHistory = f2fMessages.some(m => m.role === 'user');
+            if (hasHistory) {
+              // Keep exact context without speaking a canned restart greeting
+              if (f2fCallActive && !f2fBusy) openLiveCallMic();
+            } else {
+              document.getElementById('f2f-coach-bubble').textContent = c.greeting;
+              f2fSpeak(c.greeting, true, () => {
+                if (f2fCallActive && !f2fBusy) f2fAutoListenTimer = setTimeout(openLiveCallMic, 280);
+              });
+            }
           });
           grid.appendChild(btn);
         });
@@ -4992,26 +5059,32 @@
 
       function updateGeminiStatusBadge() {
         const key = (state.geminiApiKey || '').trim();
+        const isGroq = /^gsk_/i.test(key);
         const puterOn = isPuterSignedIn();
         const badge = document.getElementById('f2f-ai-status');
         const toggleBtn = document.getElementById('btn-f2f-ai-toggle');
         const banner = document.getElementById('f2f-real-ai-banner');
         const puterPanelBtn = document.getElementById('btn-f2f-puter-connect-panel');
+        const brainPill = document.getElementById('f2f-brain-pill');
         const neuralChk = document.getElementById('f2f-neural-voice-toggle');
         if (neuralChk) neuralChk.checked = state.useNeuralVoice !== false;
 
         if (key) {
-          if (badge) { badge.className = 'badge badge-emerald'; badge.textContent = '🟢 متصل بـ Gemini API الحقيقي'; }
+          const label = isGroq ? '🟢 Groq AI السريع' : '🟢 Gemini AI الحقيقي';
+          if (badge) { badge.className = 'badge badge-emerald'; badge.textContent = label; }
           if (toggleBtn) toggleBtn.textContent = '🟢 AI الحقيقي شغال';
+          if (brainPill) { brainPill.textContent = label; brainPill.style.background = 'rgba(16, 185, 129, 0.35)'; brainPill.style.borderColor = 'rgba(52, 211, 153, 0.7)'; }
           if (banner) banner.classList.add('hidden');
         } else if (puterOn) {
           if (badge) { badge.className = 'badge badge-emerald'; badge.textContent = '🟢 ذكاء اصطناعي حقيقي + صوت Neural شغال!'; }
           if (toggleBtn) toggleBtn.textContent = '🟢 AI الحقيقي شغال';
+          if (brainPill) { brainPill.textContent = '🟢 Real AI شغال'; brainPill.style.background = 'rgba(16, 185, 129, 0.35)'; brainPill.style.borderColor = 'rgba(52, 211, 153, 0.7)'; }
           if (banner) banner.classList.add('hidden');
           if (puterPanelBtn) { puterPanelBtn.textContent = '✅ مفعّل بالفعل'; puterPanelBtn.className = 'btn btn-emerald'; }
         } else {
-          if (badge) { badge.className = 'badge badge-gold'; badge.textContent = '⚠️ أوفلاين (فعّل AI مجاناً)'; }
+          if (badge) { badge.className = 'badge badge-gold'; badge.textContent = '⚠️ غير متصل بـ AI (فعّله مجاناً)'; }
           if (toggleBtn) toggleBtn.textContent = '🧠 فعّل AI الحقيقي';
+          if (brainPill) { brainPill.textContent = '🔴 AI غير مفعّل'; brainPill.style.background = 'rgba(239, 68, 68, 0.35)'; brainPill.style.borderColor = 'rgba(248, 113, 113, 0.7)'; }
           if (banner) banner.classList.remove('hidden');
           if (puterPanelBtn) { puterPanelBtn.textContent = '⚡ تفعيل مجاني'; puterPanelBtn.className = 'btn btn-primary'; }
         }
@@ -5291,18 +5364,22 @@
       function buildRealAISystemPrompt() {
         const c = F2F_COACHES[f2fCoachIdx];
         const m = computeLiveChatMetrics();
-        return `You are ${c.shortName}, a real, warm, smart human friend and personal English-speaking Assistant on a live voice call.
-User's remembered name: ${f2fUserName || 'unknown'}.
-User's current estimated level: ${m.cefr} (${m.finalScore}/100).
-CRITICAL RULES:
-1. Analyze and react DIRECTLY to the specific meaning, details, feelings, or question in what the user just said—just like a real person talking to a close friend. NEVER give generic scripted replies like "Interesting that you mentioned X" or "Tell me more about that".
-2. Give a genuine human reaction, real answer, opinion, practical advice, or witty comment in 2 to 3 concise, natural spoken English sentences, ending with ONE specific, natural follow-up question directly connected to what they just said.
-3. Keep the whole conversation continuous using the full message history. Remember their stories, name, and topics.
-4. NEVER use markdown, bullet points, asterisks, or emojis in your spoken reply (it is read aloud by voice).
-5. If the user asks about their English level, tell them honestly where they stand right now (${m.cefr}, around ${m.finalScore}/100), mention one specific strength from their actual messages, and give one concrete tip to level up.
-6. After your spoken English reply, on new lines at the very end:
-   - ONLY if the user's latest message had an actual grammar error or unnatural phrasing, add: TIP_AR: <short friendly Egyptian Arabic tip with the natural English correction>
-   - Always add your honest linguistic CEFR estimate of their spoken English so far: LEVEL: <A1|A2|B1|B2|C1>|<number 25-96>`;
+        return `You are ${c.shortName}, an intelligent, perceptive, real human-like English conversation partner and personal voice assistant (like ChatGPT Voice / Gemini Live).
+User name: ${f2fUserName || 'not shared yet'}.
+Current estimated CEFR level: ${m.cefr} (${m.finalScore}/100).
+
+HOW TO SPEAK (CRITICAL):
+- Talk like a genuinely smart, attentive friend—NOT a scripted app, NOT a game, NOT a formulaic tutor.
+- Stay 100% locked onto the exact topic, thread, and details from the conversation history below. Remember what the user said 5 or 20 turns ago and build naturally on it.
+- NEVER use cheesy filler phrases like "Interesting that you mentioned...", "Tell me more about that!", "Great question!", or "I hear you!".
+- Do NOT mechanically force a question at the end of every single turn—only ask a natural follow-up when it genuinely fits the flow; sometimes react, give a real answer, share a sharp thought, offer practical advice, or push back politely just like a real person.
+- Keep spoken responses concise and natural for voice (usually 2 to 4 spoken sentences—longer only if the user asks for an explanation or story).
+- Plain spoken English only—NO markdown, NO asterisks, NO bullet points, NO emojis.
+- If the user asks where their English level is right now, give an honest, specific spoken assessment based on their actual messages in this thread (level ${m.cefr}, score ~${m.finalScore}/100, one real strength, one concrete habit to improve).
+
+SILENT METADATA (at the very end, on separate lines, NEVER spoken):
+- ONLY if the user's latest message had a noticeable grammar mistake or unnatural phrasing, add: TIP_AR: <brief Egyptian Arabic tip showing the natural English way>
+- Add your real linguistic estimate of their spoken English: LEVEL: <A1|A2|B1|B2|C1>|<number 25-96>`;
       }
 
       function extractPuterText(resp) {
@@ -5339,57 +5416,115 @@ CRITICAL RULES:
         };
       }
 
-      // Real Frontier AI via Puter.js v2 (FREE, ZERO API KEY — Gemini 3.8 Flash / GPT-5.4!)
-      async function fetchPuterRealAIReply(userText) {
-        if (!isPuterSignedIn()) return { ok: false, reason: 'not-signed-in' };
+      function buildOpenAIMessages(userText) {
         const systemPrompt = buildRealAISystemPrompt();
-        const chatHistory = f2fMessages.slice(-24).map(msg => ({
+        const chatHistory = f2fMessages.slice(-40).map(msg => ({
           role: msg.role === 'user' ? 'user' : 'assistant',
           content: msg.text
         }));
-        // Ensure latest user message is present at the end
         if (!chatHistory.length || chatHistory[chatHistory.length - 1].role !== 'user' || chatHistory[chatHistory.length - 1].content !== userText) {
           chatHistory.push({ role: 'user', content: userText });
         }
-        const messages = [{ role: 'system', content: systemPrompt }, ...chatHistory];
-        const models = ['google/gemini-3.8-flash', 'google/gemini-2.5-flash', 'openai/gpt-5.4-nano'];
+        return [{ role: 'system', content: systemPrompt }, ...chatHistory];
+      }
 
-        for (const model of models) {
+      // Real Frontier AI via Puter.js v2 (FREE, ZERO API KEY — tries default + fast reliable models!)
+      async function fetchPuterRealAIReply(userText) {
+        if (!isPuterSignedIn()) return { ok: false, reason: 'not-signed-in' };
+        const messages = buildOpenAIMessages(userText);
+        // Include undefined (Puter guaranteed auto-default) + fast frontier models
+        const modelCandidates = [undefined, 'gpt-4o-mini', 'google/gemini-2.5-flash', 'google/gemini-3.8-flash'];
+        let lastErr = '';
+
+        for (const model of modelCandidates) {
           try {
+            const opts = model ? { model, temperature: 0.8 } : { temperature: 0.8 };
             const resp = await Promise.race([
-              window.puter.ai.chat(messages, { model, temperature: 0.85 }),
+              window.puter.ai.chat(messages, opts),
               new Promise((_, rej) => setTimeout(() => rej(new Error('puter-timeout')), 14000))
             ]);
             const raw = extractPuterText(resp);
             if (raw) {
               return parseRealAIResponse(raw);
             }
-          } catch (e) {}
+          } catch (e) {
+            lastErr = (e && e.message) ? e.message : String(e || 'error');
+          }
         }
-        return { ok: false, reason: 'failed' };
+        return { ok: false, reason: lastErr || 'failed' };
       }
 
-      // Real Gemini AI Call (when user saves their own Google AI Studio key)
+      // Ultra-Fast Free Groq AI Call (when user pastes a gsk_... key — 0.3s real Llama-3.3-70B!)
+      async function fetchGroqOpenReply(userText) {
+        const apiKey = (state.geminiApiKey || '').trim();
+        if (!/^gsk_/i.test(apiKey)) return null;
+        const messages = buildOpenAIMessages(userText);
+        const models = ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'];
+        let lastStatus = 0;
+
+        for (const model of models) {
+          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const timer = ctrl ? setTimeout(() => ctrl.abort(), 9500) : null;
+          try {
+            const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${apiKey}`
+              },
+              signal: ctrl ? ctrl.signal : undefined,
+              body: JSON.stringify({ model, messages, temperature: 0.8, max_tokens: 420 })
+            });
+            if (timer) clearTimeout(timer);
+            if (!res.ok) {
+              lastStatus = res.status;
+              if (res.status === 401 || res.status === 403) break;
+              continue;
+            }
+            const data = await res.json();
+            const raw = data?.choices?.[0]?.message?.content?.trim();
+            if (raw) return parseRealAIResponse(raw);
+          } catch (e) {
+            if (timer) clearTimeout(timer);
+          }
+        }
+        return { ok: false, status: lastStatus };
+      }
+
+      // Real Multi-Turn Gemini AI Call (when user pastes a Google AI Studio AIza... key)
       async function fetchGeminiOpenReply(userText) {
         const apiKey = (state.geminiApiKey || '').trim();
-        if (!apiKey) return null;
-        const c = F2F_COACHES[f2fCoachIdx];
-        const historyText = f2fMessages.slice(-24).map(msg => `${msg.role === 'user' ? 'User' : c.shortName}: ${msg.text}`).join('\n');
-        const prompt = `${buildRealAISystemPrompt()}\n\nConversation memory:\n${historyText}\nUser: ${userText}\n${c.shortName}:`;
+        if (!apiKey || /^gsk_/i.test(apiKey)) return null;
+        const rawHistory = f2fMessages.slice(-40);
+        const contents = [];
+        for (const msg of rawHistory) {
+          const role = msg.role === 'user' ? 'user' : 'model';
+          if (contents.length && contents[contents.length - 1].role === role) {
+            contents[contents.length - 1].parts[0].text += '\n' + msg.text;
+          } else {
+            contents.push({ role, parts: [{ text: msg.text }] });
+          }
+        }
+        // Gemini requires first turn to be 'user'
+        while (contents.length && contents[0].role !== 'user') contents.shift();
+        if (!contents.length || contents[contents.length - 1].role !== 'user') {
+          contents.push({ role: 'user', parts: [{ text: userText }] });
+        }
 
         const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.0-flash-lite'];
         let lastStatus = 0;
         for (const model of models) {
           const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          const timer = ctrl ? setTimeout(() => ctrl.abort(), 9500) : null;
+          const timer = ctrl ? setTimeout(() => ctrl.abort(), 10000) : null;
           try {
             const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               signal: ctrl ? ctrl.signal : undefined,
               body: JSON.stringify({
-                contents: [{ role: 'user', parts: [{ text: prompt }] }],
-                generationConfig: { temperature: 0.85, maxOutputTokens: 280 }
+                systemInstruction: { parts: [{ text: buildRealAISystemPrompt() }] },
+                contents,
+                generationConfig: { temperature: 0.8, maxOutputTokens: 420 }
               })
             });
             if (timer) clearTimeout(timer);
@@ -5425,14 +5560,14 @@ CRITICAL RULES:
           updateGeminiStatusBadge();
           if (isPuterSignedIn()) {
             SFX.levelUp();
-            showToast('🔥 تم تفعيل الذكاء الاصطناعي الحقيقي (Gemini 3.8 + صوت بشري Neural)! اتكلم في أي موضوع دلوقتي');
+            showToast('🔥 تم تفعيل الذكاء الاصطناعي الحقيقي + الصوت البشري! اتكلم دلوقتي');
             const c = F2F_COACHES[f2fCoachIdx];
-            const welcomeLine = `Awesome! Real AI is live now—I'm ${c.shortName}. Talk to me about literally anything in the world, and let's have a real conversation!`;
+            const welcomeLine = `I'm connected now—this is ${c.shortName}. Go ahead and talk to me about whatever is on your mind.`;
             document.getElementById('f2f-coach-bubble').textContent = welcomeLine;
             f2fSpeak(welcomeLine, true);
           }
         } catch (err) {
-          showToast('تم إلغاء تسجيل الدخول — اضغط «🧠 تفعيل AI الحقيقي مجاناً» لما تحب تفعّله');
+          showToast('تم إلغاء تسجيل الدخول — تقدر تفعّله في أي وقت أو تحط مفتاح Gemini/Groq مجاني');
         }
       }
 
@@ -5467,15 +5602,20 @@ CRITICAL RULES:
         try {
           let replyText = '';
           let usedRealAI = false;
-          const cmdReply = handleAssistantVoiceCommand(text);
-          const hasGeminiKey = Boolean((state.geminiApiKey || '').trim());
+          const savedKey = (state.geminiApiKey || '').trim();
+          const isGroqKey = /^gsk_/i.test(savedKey);
           const puterOn = isPuterSignedIn();
 
-          if (cmdReply && !hasGeminiKey && !puterOn) {
-            replyText = cmdReply;
-          } else if (hasGeminiKey) {
-            document.getElementById('f2f-status-text').textContent = '🧠 Gemini الحقيقي يحلل كلامك...';
-            const aiRes = await fetchGeminiOpenReply(text);
+          // Always check speed/repeat voice controls even with real AI
+          const speedCmd = /\b(speak slower|slow down|too fast|slower please|speak faster|faster please|repeat that|say that again)\b/i.test(text)
+            ? handleAssistantVoiceCommand(text)
+            : '';
+
+          if (speedCmd) {
+            replyText = speedCmd;
+          } else if (savedKey) {
+            document.getElementById('f2f-status-text').textContent = isGroqKey ? '⚡ Groq AI بيرد عليك...' : '🧠 Gemini AI بيفكر ويرد عليك...';
+            const aiRes = isGroqKey ? await fetchGroqOpenReply(text) : await fetchGeminiOpenReply(text);
             if (aiRes && aiRes.ok) {
               usedRealAI = true;
               replyText = aiRes.reply;
@@ -5491,17 +5631,17 @@ CRITICAL RULES:
               }
             }
             if (!usedRealAI) {
-              if (aiRes && (aiRes.status === 400 || aiRes.status === 403)) {
-                showToast('⚠️ مفتاح Gemini غير صالح — فعّل AI المجاني بضغطة واحدة فوق');
+              if (aiRes && (aiRes.status === 400 || aiRes.status === 401 || aiRes.status === 403)) {
+                showToast('⚠️ المفتاح غير صالح — راجعه في «إعدادات AI» أو فعّل AI المجاني فوق');
               } else if (aiRes && aiRes.status === 429) {
-                showToast('⏳ حد Gemini امتلأ مؤقتاً — فعّل AI المجاني بضغطة واحدة فوق');
+                showToast('⏳ الحصة المجانية للمفتاح وصلت للحد مؤقتاً — جرّب بعد دقيقة');
               } else {
-                showToast('تعذر الاتصال بـ Gemini الآن — جاري الرد بالوضع الأوفلاين');
+                showToast('⚠️ تعذر الاتصال بالسيرفر لحظياً — تأكد من الإنترنت وجرّب تاني');
               }
-              replyText = generateSmartOpenReply(text);
+              replyText = "Sorry, I had a quick connection hiccup just now—could you repeat that last part?";
             }
           } else if (puterOn) {
-            document.getElementById('f2f-status-text').textContent = '🧠 الذكاء الاصطناعي يحلل كلامك ويرد...';
+            document.getElementById('f2f-status-text').textContent = '🧠 الذكاء الاصطناعي بيرد عليك...';
             const pRes = await fetchPuterRealAIReply(text);
             if (pRes && pRes.ok) {
               usedRealAI = true;
@@ -5509,13 +5649,18 @@ CRITICAL RULES:
               if (pRes.tip) userMsg.tip = pRes.tip;
               if (pRes.aiLevel) f2fAiLevel = pRes.aiLevel;
             } else {
-              showToast('⏳ تعذر الوصول للذكاء الاصطناعي لحظياً — تم الرد أوفلاين، جرّب الجملة الجاية');
-              replyText = generateSmartOpenReply(text);
+              showToast('⚠️ تعذر الاتصال بـ Puter AI لحظياً — جرّب تاني أو الصق مفتاح Gemini/Groq مجاني');
+              replyText = "Sorry, my AI connection dropped for a second—can you say that again?";
             }
           } else {
-            // Honest offline fallback + nudge to activate 1-tap free Real AI!
-            replyText = generateSmartOpenReply(text);
-            showToast('⚠️ إنت على الوضع الأوفلاين — اضغط «🧠 تفعيل AI الحقيقي مجاناً» فوق لمحادثة حقيقية 100%');
+            // Be 100% honest: never pretend an offline script is real AI!
+            const banner = document.getElementById('f2f-real-ai-banner');
+            if (banner) {
+              banner.classList.remove('hidden');
+              banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+            showToast('🔴 الذكاء الاصطناعي مش متفعّل لسه! اضغط «🧠 تفعيل AI الحقيقي مجاناً» فوق عشان أرد عليك بذكاء حقيقي');
+            replyText = "Real AI isn't activated yet—tap the blue button above to turn on free Real AI, and then we can have a genuine conversation about anything!";
           }
 
           f2fMessages.push({ role: 'coach', text: replyText });
@@ -5523,7 +5668,7 @@ CRITICAL RULES:
           document.getElementById('f2f-coach-bubble').textContent = replyText;
           renderF2FChatFeed();
           updateF2FLiveMeter(userMsg.tip || '');
-          addProgress(usedRealAI ? 12 : 8, false);
+          if (usedRealAI) addProgress(10, false);
 
           // Speak reply and, if in Live Call Mode, automatically re-open mic when done!
           f2fSpeak(replyText, fromLiveCall || f2fCallActive, () => {
