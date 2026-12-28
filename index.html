@@ -1018,6 +1018,7 @@
             </div>
             <div class="flex-row" style="gap: 7px;">
               <button id="btn-f2f-open-voices" type="button" class="btn btn-soft" style="font-size: 12.5px;">🎛️ غيّر الصوت</button>
+              <button id="btn-f2f-fix-audio" type="button" class="btn btn-soft" style="font-size: 12.5px;">🔧 إصلاح الصوت</button>
               <button id="btn-f2f-camera" type="button" class="btn btn-soft" style="font-size: 12.5px;">📷 افتح كاميرتي</button>
               <button id="btn-f2f-ai-toggle" type="button" class="btn btn-gold" style="font-size: 12.5px; padding: 8px 12px;">🧠 Gemini AI الحر</button>
             </div>
@@ -1113,6 +1114,10 @@
                 <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
                 <span style="font-size: 12px; font-weight: 800; color: var(--brand);">بسمعك الآن...</span>
               </div>
+              <label class="soft-box flex-row" style="padding: 7px 11px; gap: 6px; font-size: 12px; font-weight: 700; cursor: pointer;">
+                <input id="f2f-autosend-mic" type="checkbox" checked style="accent-color: var(--emerald);" />
+                <span>⚡ إرسال تلقائي بعد كلامي</span>
+              </label>
               <button id="btn-f2f-analyze" type="button" class="btn btn-gold" style="margin-inline-start: auto; padding: 10px 15px; font-size: 13px;">
                 📊 قيّم مستواي من كلامي
               </button>
@@ -2897,6 +2902,27 @@
         document.getElementById('browser-env-notice').classList.remove('hidden');
       }
 
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      let iosTTSUnlocked = false;
+      window._activeUtter = null;
+
+      function unlockTTSForIOS() {
+        if (!hasTTS) return;
+        try {
+          if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+          if (!iosTTSUnlocked) {
+            const primer = new SpeechSynthesisUtterance(' ');
+            primer.volume = 0;
+            primer.rate = 10;
+            window.speechSynthesis.speak(primer);
+            iosTTSUnlocked = true;
+          }
+        } catch (e) {}
+      }
+      document.addEventListener('pointerdown', () => {
+        if (!activeRecognition) unlockTTSForIOS();
+      }, { once: true, passive: true });
+
       function speakText(text, rateOverride = null, onEnd = null, onStart = null, pitchOverride = null, forceSpeak = false) {
         if (!forceSpeak && state.autoSpeak === false) {
           if (onEnd) onEnd();
@@ -2908,23 +2934,48 @@
           if (onEnd) onEnd();
           return;
         }
+        if (!availableVoices.length) populateVoices();
         try {
-          const doSpeak = () => {
+          if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+          const makeUtter = (useFallbackVoice = false) => {
             const utter = new SpeechSynthesisUtterance(text);
             utter.rate = rateOverride !== null ? rateOverride : Number(state.voiceRate || 0.92);
             utter.pitch = pitchOverride !== null ? pitchOverride : Number(state.voicePitch || 0.96);
-            utter.volume = state.voiceVolume !== undefined ? Number(state.voiceVolume) : 1.0;
-            const match = allEnglishVoices.find(v => v.name === state.voiceName) || availableVoices[0];
-            if (match) { utter.voice = match; utter.lang = match.lang; }
-            else utter.lang = 'en-US';
+            utter.volume = state.voiceVolume !== undefined ? Math.max(0.2, Number(state.voiceVolume)) : 1.0;
+            if (!useFallbackVoice) {
+              const match = allEnglishVoices.find(v => v.name === state.voiceName) || availableVoices[0];
+              if (match) { utter.voice = match; utter.lang = (match.lang || 'en-US').replace('_', '-'); }
+              else utter.lang = 'en-US';
+            } else {
+              utter.lang = 'en-US';
+            }
             if (onStart) utter.onstart = onStart;
-            utter.onend = () => { if (onEnd) onEnd(); };
-            utter.onerror = () => { if (onEnd) onEnd(); };
+            utter.onend = () => { window._activeUtter = null; if (onEnd) onEnd(); };
+            utter.onerror = (ev) => {
+              window._activeUtter = null;
+              if (!useFallbackVoice && ev && ev.error !== 'interrupted' && ev.error !== 'canceled') {
+                // Retry once with default system en-US voice if the selected iOS voice failed
+                try {
+                  const retry = makeUtter(true);
+                  window._activeUtter = retry;
+                  window.speechSynthesis.speak(retry);
+                  return;
+                } catch (e2) {}
+              }
+              if (onEnd) onEnd();
+            };
+            return utter;
+          };
+
+          const doSpeak = () => {
+            const utter = makeUtter(false);
+            window._activeUtter = utter;
             window.speechSynthesis.speak(utter);
           };
+
           if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
             window.speechSynthesis.cancel();
-            setTimeout(doSpeak, 35);
+            setTimeout(doSpeak, 40);
           } else {
             doSpeak();
           }
@@ -2934,7 +2985,7 @@
       }
 
       // =========================================================================
-      // SPEECH RECOGNITION + AUDIO PLAYBACK RECORDER
+      // SPEECH RECOGNITION + AUDIO PLAYBACK RECORDER (iOS Safari Safe)
       // =========================================================================
       const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition || null;
       let activeRecognition = null;
@@ -2944,6 +2995,7 @@
       let activeMode = null;
 
       async function startMediaCapture(onBlobReady) {
+        if (typeof onBlobReady !== 'function' || isIOS) return;
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') return;
         try {
           activeMediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -2969,55 +3021,87 @@
         if (activeMediaStream) { activeMediaStream.getTracks().forEach(t => t.stop()); activeMediaStream = null; }
       }
 
-      function stopAllListening() {
+      function stopAllListening(allowFinalCallback = false) {
         if (activeRecognition) {
-          try { activeRecognition.onend = null; activeRecognition.stop(); } catch (e) {}
-          activeRecognition = null;
+          const recToStop = activeRecognition;
+          if (!allowFinalCallback) {
+            try { recToStop.onend = null; } catch (e) {}
+            activeRecognition = null;
+            activeMode = null;
+          }
+          try { recToStop.stop(); } catch (e) {
+            try { recToStop.abort(); } catch (e2) {}
+          }
         }
         stopMediaCapture();
-        activeMode = null;
+        if (!allowFinalCallback) activeMode = null;
       }
 
       function startListening({ mode, continuous, onInterim, onFinal, onStop, onAudioUrl }) {
-        stopAllListening();
+        stopAllListening(false);
+        // Free iOS audio session before starting mic
+        if (hasTTS) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
         if (!SpeechRecognitionAPI) {
           document.getElementById('browser-env-notice').classList.remove('hidden');
-          showToast('المايك المباشر يشتغل في Safari أو Chrome — تقدر تكتب ردك هنا وتاخد التقييم');
+          showToast('المايك المباشر يشتغل في Safari أو Chrome — تقدر تكتب ردك هنا أو تفتح الرابط في Safari');
           return false;
         }
         try {
           const rec = new SpeechRecognitionAPI();
-          rec.lang = (availableVoices.find(v => v.name === state.voiceName)?.lang) || 'en-US';
+          const selectedVoice = allEnglishVoices.find(v => v.name === state.voiceName);
+          const rawLang = (selectedVoice && selectedVoice.lang) ? selectedVoice.lang.replace('_', '-') : 'en-US';
+          rec.lang = /^en-GB/i.test(rawLang) ? 'en-GB' : 'en-US';
           rec.interimResults = true;
-          rec.continuous = !!continuous;
+          rec.continuous = isIOS ? false : !!continuous;
           let finalTranscript = '';
+          let lastHeardText = '';
+          let ended = false;
+
           rec.onresult = (event) => {
-            let interim = '';
-            for (let i = event.resultIndex; i < event.results.length; i++) {
-              const t = event.results[i][0].transcript;
-              if (event.results[i].isFinal) finalTranscript += (finalTranscript ? ' ' : '') + t.trim();
-              else interim += t;
+            let fullFinal = '';
+            let fullInterim = '';
+            for (let i = 0; i < event.results.length; i++) {
+              const t = (event.results[i][0] && event.results[i][0].transcript) ? event.results[i][0].transcript.trim() : '';
+              if (!t) continue;
+              if (event.results[i].isFinal) fullFinal += (fullFinal ? ' ' : '') + t;
+              else fullInterim += (fullInterim ? ' ' : '') + t;
             }
-            if (onInterim) onInterim(finalTranscript, interim);
+            finalTranscript = fullFinal;
+            lastHeardText = [fullFinal, fullInterim].filter(Boolean).join(' ').trim();
+            if (onInterim) onInterim(fullFinal, fullInterim);
           };
           rec.onerror = (ev) => {
-            if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
-              showToast('اسمح بإذن المايك من المتصفح عشان تسمع وتتكلم');
+            const err = ev && ev.error ? ev.error : '';
+            if (err === 'not-allowed' || err === 'service-not-allowed') {
+              showToast('⚠️ إذن المايك مقفول! افتح إعدادات المتصفح واسمح بالمايك للموقع');
+            } else if (err === 'audio-capture') {
+              showToast('⚠️ المايك مشغول بتطبيق تاني أو غير متاح حالياً');
+            } else if (err === 'network') {
+              showToast('⚠️ التعرف الصوتي محتاج إنترنت مستقر — تأكد من الاتصال أو اكتب رسالتك');
+            } else if (err === 'no-speech') {
+              showToast('🎙️ مسمعتش صوت — قرّب من المايك واتكلم بوضوح');
             }
           };
           rec.onend = () => {
+            if (ended) return;
+            ended = true;
             stopMediaCapture();
             if (activeRecognition === rec) { activeRecognition = null; activeMode = null; }
-            if (onFinal) onFinal(finalTranscript.trim());
+            const captured = (finalTranscript || lastHeardText || '').trim();
+            if (onFinal) onFinal(captured);
             if (onStop) onStop();
           };
           activeRecognition = rec;
           activeMode = mode;
           rec.start();
-          startMediaCapture(onAudioUrl);
+          if (typeof onAudioUrl === 'function' && !isIOS) {
+            startMediaCapture(onAudioUrl);
+          }
           return true;
         } catch (err) {
-          showToast('تعذر تشغيل المايك حالياً — جرب تكتب ردك');
+          showToast('تعذر تشغيل المايك حالياً — جرّب تعمل Refresh أو افتح الرابط في Safari');
           return false;
         }
       }
@@ -4488,74 +4572,101 @@ ${historyText}
 User: ${userText}
 ${c.shortName}:`;
 
-        const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+        const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.0-flash-lite'];
+        let lastStatus = 0;
         for (const model of models) {
+          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const timer = ctrl ? setTimeout(() => ctrl.abort(), 8500) : null;
           try {
             const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
+              signal: ctrl ? ctrl.signal : undefined,
               body: JSON.stringify({
                 contents: [{ role: 'user', parts: [{ text: prompt }] }],
                 generationConfig: { temperature: 0.85, maxOutputTokens: 220 }
               })
             });
-            if (!res.ok) continue;
+            if (timer) clearTimeout(timer);
+            if (!res.ok) {
+              lastStatus = res.status;
+              if (res.status === 400 || res.status === 403) break;
+              continue;
+            }
             const data = await res.json();
             const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
             if (raw) {
               const tipMatch = raw.match(/TIP_AR:\s*(.+)$/m);
               const cleanReply = raw.replace(/TIP_AR:[\s\S]*$/m, '').trim();
-              return { reply: cleanReply || raw, tip: tipMatch ? tipMatch[1].trim() : '' };
+              return { ok: true, reply: cleanReply || raw, tip: tipMatch ? tipMatch[1].trim() : '' };
             }
-          } catch (e) {}
+          } catch (e) {
+            if (timer) clearTimeout(timer);
+          }
         }
-        return null;
+        return { ok: false, status: lastStatus };
       }
 
-      async function sendF2FMessage() {
+      async function sendF2FMessage(overrideText = null) {
         if (f2fBusy) return;
-        stopAllListening();
+        unlockTTSForIOS();
+        stopAllListening(false);
         const input = document.getElementById('f2f-user-input');
-        const text = input.value.trim();
+        const text = (typeof overrideText === 'string' ? overrideText : input.value).trim();
         if (!text) { showToast('اكتب أو اتكلم بأي حاجة في بالك الأول'); return; }
 
         startF2FTimerIfNeeded();
         input.value = '';
         f2fBusy = true;
 
+        const sendBtn = document.getElementById('btn-f2f-send');
         const localTip = detectNaturalEnglishTip(text);
         const userMsg = { role: 'user', text, tip: localTip };
         f2fMessages.push(userMsg);
         renderF2FChatFeed();
         SFX.tick();
 
-        const sendBtn = document.getElementById('btn-f2f-send');
         sendBtn.disabled = true;
         sendBtn.textContent = '...';
-        document.getElementById('f2f-status-text').textContent = 'بيفكر ويرد عليك...';
 
-        let replyText = '';
-        const aiRes = await fetchGeminiOpenReply(text);
-        if (aiRes) {
-          replyText = aiRes.reply;
-          if (aiRes.tip && !userMsg.tip) {
-            userMsg.tip = aiRes.tip;
+        try {
+          let replyText = '';
+          const hasGeminiKey = Boolean((state.geminiApiKey || '').trim());
+          if (hasGeminiKey) {
+            document.getElementById('f2f-status-text').textContent = 'بيفكر ويرد عليك...';
+            const aiRes = await fetchGeminiOpenReply(text);
+            if (aiRes && aiRes.ok) {
+              replyText = aiRes.reply;
+              if (aiRes.tip && !userMsg.tip) {
+                userMsg.tip = aiRes.tip;
+              }
+            } else {
+              if (aiRes && (aiRes.status === 400 || aiRes.status === 403)) {
+                showToast('⚠️ مفتاح Gemini غير صالح — تم الرد بالمحرك المدمج');
+              } else if (aiRes && aiRes.status === 429) {
+                showToast('⏳ حد Gemini المجاني امتلأ مؤقتاً — تم الرد بالمحرك المدمج');
+              } else {
+                showToast('تعذر الاتصال بـ Gemini الآن — تم الرد بالمحرك المدمج');
+              }
+              replyText = generateSmartOpenReply(text);
+            }
+          } else {
+            // Synchronous reply keeps iOS Safari TTS user-gesture unlocked!
+            replyText = generateSmartOpenReply(text);
           }
-        } else {
-          if (state.geminiApiKey) showToast('تعذر الاتصال بـ Gemini الآن — تم الرد بالمحرك المدمج');
-          await new Promise(r => setTimeout(r, 420));
-          replyText = generateSmartOpenReply(text);
+
+          f2fMessages.push({ role: 'coach', text: replyText });
+          document.getElementById('f2f-coach-bubble').textContent = replyText;
+          renderF2FChatFeed();
+          addProgress(8, false);
+          f2fSpeak(replyText, false);
+        } catch (err) {
+          showToast('حصلت مشكلة بسيطة — جرّب تبعت رسالتك تاني');
+        } finally {
+          f2fBusy = false;
+          sendBtn.disabled = false;
+          sendBtn.textContent = 'إرسال ←';
         }
-
-        f2fMessages.push({ role: 'coach', text: replyText });
-        document.getElementById('f2f-coach-bubble').textContent = replyText;
-        renderF2FChatFeed();
-        addProgress(8, false);
-        f2fSpeak(replyText);
-
-        f2fBusy = false;
-        sendBtn.disabled = false;
-        sendBtn.textContent = 'إرسال ←';
       }
 
       function analyzeF2FFreeChatLevel() {
@@ -4645,6 +4756,34 @@ ${c.shortName}:`;
         renderVoiceAuditionGrid();
       });
 
+      document.getElementById('btn-f2f-fix-audio').addEventListener('click', () => {
+        stopAllListening(false);
+        f2fBusy = false;
+        const sendBtn = document.getElementById('btn-f2f-send');
+        if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = 'إرسال ←'; }
+        state.autoSpeak = true;
+        state.voiceVolume = 1.0;
+        const volEl = document.getElementById('voice-volume');
+        if (volEl) { volEl.value = 1.0; document.getElementById('vol-label').textContent = '100%'; }
+        const autoBtn = document.getElementById('btn-autospeak-toggle');
+        if (autoBtn) autoBtn.textContent = '🔊 النطق التلقائي: شغال';
+        if (hasTTS) {
+          try { window.speechSynthesis.cancel(); window.speechSynthesis.resume(); } catch (e) {}
+          populateVoices();
+          if (availableVoices.length) state.voiceName = availableVoices[0].name;
+        }
+        saveState();
+        iosTTSUnlocked = false;
+        unlockTTSForIOS();
+        if (!hasTTS || !SpeechRecognitionAPI) {
+          document.getElementById('browser-env-notice').classList.remove('hidden');
+          showToast('⚠️ افتح الرابط مباشرة في Safari (آيفون) أو Chrome عشان المايك والصوت يشتغلوا 100%');
+        } else {
+          showToast('✅ تم تنشيط الصوت والمايك! لو مش سامع تأكد إن زر الصامت في الجنب مقفول');
+          speakText("Hey! Your voice and audio are ready now. Go ahead and talk to me!", null, null, null, null, true);
+        }
+      });
+
       document.getElementById('btn-f2f-ai-toggle').addEventListener('click', () => {
         const panel = document.getElementById('f2f-ai-panel');
         panel.classList.toggle('hidden');
@@ -4699,16 +4838,18 @@ ${c.shortName}:`;
       });
 
       document.getElementById('btn-f2f-replay').addEventListener('click', () => {
+        unlockTTSForIOS();
         const lastCoach = [...f2fMessages].reverse().find(m => m.role === 'coach');
         if (lastCoach) f2fSpeak(lastCoach.text, true);
       });
       document.getElementById('btn-f2f-clear-chat').addEventListener('click', () => {
+        unlockTTSForIOS();
         f2fSeconds = 0;
         document.getElementById('f2f-call-timer').textContent = '00:00';
         initFreshFreeChat(true);
       });
       document.getElementById('btn-f2f-analyze').addEventListener('click', analyzeF2FFreeChatLevel);
-      document.getElementById('btn-f2f-send').addEventListener('click', sendF2FMessage);
+      document.getElementById('btn-f2f-send').addEventListener('click', () => sendF2FMessage());
       document.getElementById('f2f-user-input').addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && !e.shiftKey) {
           e.preventDefault();
@@ -4720,16 +4861,39 @@ ${c.shortName}:`;
         const label = document.getElementById('f2f-mic-label');
         const input = document.getElementById('f2f-user-input');
         if (activeMode === 'f2f') {
-          stopAllListening(); wave.classList.add('hidden'); wave.classList.remove('recording'); label.textContent = 'اضغط واتكلم بصوتك'; return;
+          stopAllListening(true);
+          wave.classList.add('hidden');
+          wave.classList.remove('recording');
+          label.textContent = 'اضغط واتكلم بصوتك';
+          return;
         }
         startF2FTimerIfNeeded();
         const prefix = input.value.trim();
         const ok = startListening({
-          mode: 'f2f', continuous: true,
-          onInterim: (f, i) => { input.value = [prefix, f, i].filter(Boolean).join(' ').replace(/\s+/g, ' '); },
-          onStop: () => { wave.classList.add('hidden'); wave.classList.remove('recording'); label.textContent = 'اضغط واتكلم بصوتك'; }
+          mode: 'f2f',
+          continuous: !isIOS,
+          onInterim: (f, i) => {
+            input.value = [prefix, f, i].filter(Boolean).join(' ').replace(/\s+/g, ' ');
+          },
+          onFinal: (spoken) => {
+            const combined = [prefix, spoken].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+            if (combined) input.value = combined;
+            const autoSend = document.getElementById('f2f-autosend-mic')?.checked;
+            if (autoSend && combined && !f2fBusy) {
+              sendF2FMessage(combined);
+            }
+          },
+          onStop: () => {
+            wave.classList.add('hidden');
+            wave.classList.remove('recording');
+            label.textContent = 'اضغط واتكلم بصوتك';
+          }
         });
-        if (ok) { wave.classList.remove('hidden'); wave.classList.add('recording'); label.textContent = 'إيقاف المايك'; }
+        if (ok) {
+          wave.classList.remove('hidden');
+          wave.classList.add('recording');
+          label.textContent = 'إيقاف وإرسال المايك';
+        }
       });
       document.getElementById('btn-f2f-restart').addEventListener('click', () => {
         document.getElementById('f2f-report-card').classList.add('hidden');
